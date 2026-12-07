@@ -50,10 +50,9 @@ SEED_DIR = Path(settings.BASE_DIR) / "seed"
 
 NAVIGATION = [
     {
-        "label": "Books",
+        "label": "Catalogue",
         "href": "/books/",
         "panel": {
-            "intro": "Titles for every stage of learning — from Grade 1 to tertiary, plus readers and literature.",
             "columns": [
                 {
                     "title": "Curriculum",
@@ -64,83 +63,58 @@ NAVIGATION = [
                     ],
                 },
                 {
-                    "title": "Reading & reference",
-                    "links": [
-                        ["Readers & literature", "/books/?collection=Readers", "English and Kiswahili"],
-                        ["Tertiary & reference", "/books/?collection=Tertiary", "College and career"],
-                        ["Full catalogue", "/books/", "Search all titles"],
-                    ],
-                },
-                {
-                    "title": "Buying & support",
+                    "title": "Teaching resources",
                     "links": [
                         ["Price lists", "/resources/#price-lists", "Current KLB prices"],
-                        ["KLB ebookstore", "https://klbbooks.com/", "Buy digital editions"],
-                        ["Bulk orders", "/contact/?type=bulk", "Schools and institutions"],
+                        ["Teaching guides", "/resources/", "Support materials"],
                     ],
                 },
             ],
         },
     },
-    {"label": "About", "href": "/about/"},
     {
-        "label": "Services",
-        "href": "/services/",
+        "label": "School orders",
+        "href": "/contact/?type=bulk",
         "panel": {
-            "intro": "A full publishing and printing house: editorial, design, translation, production and branded merchandise.",
             "columns": [
                 {
-                    "title": "Publishing",
+                    "title": "Get a quotation",
                     "links": [
-                        ["Publishing with KLB", "/services/#publishing", "Editorial and production"],
-                        ["Design & editorial", "/services/#design", "Cover, interior and pre-press"],
-                        ["Language translation", "/services/#translation", "Five languages and more"],
-                    ],
-                },
-                {
-                    "title": "Print & brand",
-                    "links": [
-                        ["Printing services", "/services/#printing", "Offset, digital and security print"],
-                        ["Branding services", "/services/#branding", "Corporate merchandise"],
-                    ],
-                },
-                {
-                    "title": "Institution",
-                    "links": [
-                        ["Corporate social value", "/services/#csv", "Twachapisha Mwasoma"],
-                        ["Service charter", "/about/#service-charter", "Our service commitment"],
                         ["Request a quote", "/contact/?type=quote", "Talk to our team"],
+                        ["School ordering guidelines", "/contact/", "Download guidelines"],
                     ],
                 },
             ],
         },
     },
-    {"label": "Digital", "href": "/digital/"},
+    {"label": "Services", "href": "/services/"},
     {"label": "News & media", "href": "/news/"},
     {"label": "Contact", "href": "/contact/"},
 ]
 
 FOOTER_COLUMNS = [
     {
-        "title": "Books",
+        "title": "Catalogue",
         "links": [
             ["Full catalogue", "/books/"],
             ["CBE books", "/books/?collection=CBE"],
             ["Secondary books", "/books/?collection=Secondary"],
             ["Revision & TopMark", "/books/?collection=Revision"],
             ["Readers & literature", "/books/?collection=Readers"],
-            ["Price lists", "/resources/#price-lists"],
         ],
     },
     {
-        "title": "The Bureau",
+        "title": "Resources",
         "links": [
-            ["Our story", "/about/"],
-            ["Mandate & governance", "/about/#mandate"],
-            ["Leadership", "/about/#leadership"],
-            ["Service charter", "/about/#service-charter"],
-            ["Careers", "/careers/"],
-            ["Tenders", "/tenders/"],
+            ["Price lists", "/resources/#price-lists"],
+            ["Teaching guides", "/resources/"],
+        ],
+    },
+    {
+        "title": "School orders",
+        "links": [
+            ["Contact us", "/contact/"],
+            ["Request a quote", "/contact/?type=quote"],
         ],
     },
     {
@@ -151,7 +125,6 @@ FOOTER_COLUMNS = [
             ["Branding", "/services/#branding"],
             ["Translation", "/services/#translation"],
             ["Design & editorial", "/services/#design"],
-            ["Corporate social value", "/services/#csv"],
         ],
     },
 ]

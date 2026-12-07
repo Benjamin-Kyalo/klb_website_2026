@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatDate } from "../lib/format.js";
@@ -309,7 +310,7 @@ function UserForm({ user, meta, currentUserId, onSave, onCancel }) {
               disabled={isSelf}
               onChange={(event) => setValue("is_active", event.target.checked)}
             />
-            <span>Active — the account can sign in</span>
+            <span>Active. The account can sign in.</span>
           </label>
           <label className="check" htmlFor="user-suspended">
             <input
@@ -319,7 +320,7 @@ function UserForm({ user, meta, currentUserId, onSave, onCancel }) {
               disabled={isSelf}
               onChange={(event) => setValue("is_suspended", event.target.checked)}
             />
-            <span>Suspended — sign-in is blocked</span>
+            <span>Suspended. Sign-in is blocked.</span>
           </label>
         </div>
       </div>
@@ -443,16 +444,23 @@ function ResetPasswordForm({ user, onDone, onCancel }) {
 }
 
 export default function AdminUsers() {
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const { user: currentUser, can } = useAuth();
   const [users, setUsers] = useState([]);
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const [search, setSearch] = useState(routeSearch);
+  const [appliedSearch, setAppliedSearch] = useState(routeSearch);
   const [editing, setEditing] = useState(null);
   const [resetting, setResetting] = useState(null);
+
+  useEffect(() => {
+    setSearch(routeSearch);
+    setAppliedSearch(routeSearch);
+  }, [routeSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);

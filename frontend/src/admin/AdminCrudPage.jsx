@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Alert, Card, EmptyState, PageHead } from "./AdminUI.jsx";
@@ -23,6 +24,8 @@ export default function AdminCrudPage({
   listParams = {},
 }) {
   const { can } = useAuth();
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const allowCreate = canCreate && (!module || can(module, "create"));
   const allowEdit = canEdit && (!module || can(module, "edit"));
   const allowDelete = canDelete && (!module || can(module, "delete"));
@@ -31,8 +34,8 @@ export default function AdminCrudPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const [search, setSearch] = useState(routeSearch);
+  const [appliedSearch, setAppliedSearch] = useState(routeSearch);
   const [editing, setEditing] = useState(null);
   const [aiDraftKey, setAiDraftKey] = useState(0);
   const [aiTopic, setAiTopic] = useState("");
@@ -65,6 +68,11 @@ export default function AdminCrudPage({
   // Serialise the extra filters so inline objects passed by callers do not
   // trigger a fresh request on every render.
   const listParamsKey = JSON.stringify(listParams || {});
+
+  useEffect(() => {
+    setSearch(routeSearch);
+    setAppliedSearch(routeSearch);
+  }, [routeSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -215,7 +223,7 @@ export default function AdminCrudPage({
                     <tr key={row.id}>
                       {columns.map((column) => (
                         <td key={column.key} className={column.className}>
-                          {column.render ? column.render(row) : row[column.key] ?? "—"}
+                          {column.render ? column.render(row) : row[column.key] ?? "Not available"}
                         </td>
                       ))}
                       <td className="admin-table__actions">

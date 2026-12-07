@@ -35,6 +35,20 @@ class SeedContentRevisionTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("seed_content", stdout=StringIO())
+        # Keep these tests independent of optional production seed rows. The
+        # current approved seed intentionally contains no news or resources.
+        if not News.objects.exists():
+            News.objects.create(
+                title="Seed behavior test article",
+                slug="seed-behavior-test-article",
+                published_at=date(2026, 11, 17),
+            )
+        if not Resource.objects.exists():
+            Resource.objects.create(
+                title="Seed behavior test resource",
+                category="Forms",
+                file_url="/assets/docs/seed-behavior-test.pdf",
+            )
 
     def setUp(self):
         # Keep safety dumps out of the repository and isolated per test.
@@ -105,7 +119,9 @@ class SeedContentRevisionTests(TestCase):
     def test_refresh_applies_seed_once_and_keeps_dashboard_edits(self):
         self.assertEqual(SiteSetting.load().seed_revision, "")
         home = Page.objects.get(slug="home")
-        self.assertIn("data-count", home.sections.get(label="Hero").html)
+        hero_html = home.sections.get(label="Hero").html
+        self.assertIn("Browse catalogue", hero_html)
+        self.assertNotIn("data-count", hero_html)
 
         call_command("seed_content", "--refresh", stdout=StringIO())
         self.assertEqual(SiteSetting.load().seed_revision, seed_fingerprint())
@@ -157,15 +173,14 @@ class SeedContentRevisionTests(TestCase):
         section.refresh_from_db()
         self.assertIn("dashboard-edit", section.html)
 
-    def test_seed_repairs_backslash_document_links(self):
+    def test_plain_seed_preserves_editor_resource_links(self):
         resource = Resource.objects.first()
-        resource.file_url = "assets\\docs\\KLB-PRICE-LIST-2026.pdf"
+        resource.file_url = "/assets/docs/editor-upload.pdf"
         resource.save(update_fields=["file_url"])
 
         call_command("seed_content", stdout=StringIO())
         resource.refresh_from_db()
-        self.assertNotIn("\\", resource.file_url)
-        self.assertTrue(resource.file_url.startswith("/assets/docs/"))
+        self.assertEqual(resource.file_url, "/assets/docs/editor-upload.pdf")
 
     # -- forced restore -------------------------------------------------
     def test_force_refresh_restores_the_seed_copy_of_seed_rows(self):
@@ -177,7 +192,8 @@ class SeedContentRevisionTests(TestCase):
         call_command("seed_content", "--force-refresh", stdout=StringIO())
         seed_section = Page.objects.get(slug="home").sections.get(label="Hero")
         self.assertNotIn("dashboard-edit", seed_section.html)
-        self.assertIn("data-count", seed_section.html)
+        self.assertIn("Browse catalogue", seed_section.html)
+        self.assertNotIn("data-count", seed_section.html)
 
     def test_force_refresh_keeps_dashboard_created_rows_and_sections(self):
         self._add_dashboard_content()
@@ -222,7 +238,8 @@ class SeedContentRevisionTests(TestCase):
         self._assert_dashboard_content_exists()
         restored = Page.objects.get(slug="home").sections.get(label="Hero")
         self.assertNotIn("dashboard-edit", restored.html)
-        self.assertIn("data-count", restored.html)
+        self.assertIn("Browse catalogue", restored.html)
+        self.assertNotIn("data-count", restored.html)
 
     def test_reset_and_refresh_cannot_be_combined(self):
         with self.assertRaises(CommandError):

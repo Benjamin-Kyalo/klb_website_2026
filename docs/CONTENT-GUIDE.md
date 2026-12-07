@@ -208,3 +208,6 @@ change your own password.
 - [ ] The page appears in the navigation if it should.
 - [ ] Prices and dates are correct.
 - [ ] The change has been checked on a phone-sized screen.
+- [ ] Claims about institutional rank, statistics, partnerships, reach and service availability have a current approved KLB source. If not, leave them out and send the wording for review.
+- [ ] Public headings, navigation and buttons use sentence case and "catalogue" consistently.
+- [ ] Contact details match a current approved KLB contact source.

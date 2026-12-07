@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useOptions } from "../context/OptionsContext.jsx";
@@ -130,6 +131,8 @@ function OptionForm({ option, defaultGroup, onSave, onCancel }) {
 }
 
 export default function AdminOptions() {
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const { can } = useAuth();
   const { reload: reloadOptions } = useOptions();
   const [options, setOptions] = useState([]);
@@ -138,6 +141,10 @@ export default function AdminOptions() {
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
   const [filter, setFilter] = useState("");
+
+  useEffect(() => {
+    setFilter("");
+  }, [routeSearch]);
 
   const canCreate = can("options", "create");
   const canEdit = can("options", "edit");
@@ -188,14 +195,20 @@ export default function AdminOptions() {
   }
 
   const groups = useMemo(() => {
-    const visible = filter ? options.filter((option) => option.group === filter) : options;
+    const term = routeSearch.trim().toLocaleLowerCase();
+    const visible = options.filter((option) => {
+      const matchesGroup = !filter || option.group === filter;
+      const matchesSearch = !term || [option.label, option.value, GROUP_LABELS[option.group], option.group]
+        .some((value) => String(value || "").toLocaleLowerCase().includes(term));
+      return matchesGroup && matchesSearch;
+    });
     return GROUPS.map((group) => ({
       ...group,
       options: visible
         .filter((option) => option.group === group.value)
         .sort((a, b) => a.sort_order - b.sort_order || a.label.localeCompare(b.label)),
     })).filter((group) => group.options.length || group.value === filter);
-  }, [options, filter]);
+  }, [options, filter, routeSearch]);
 
   return (
     <>
@@ -249,7 +262,7 @@ export default function AdminOptions() {
               ))}
             </select>
           </label>
-          <p className="muted-meta">{options.length} options across {GROUPS.length} lists</p>
+          <p className="muted-meta">{groups.reduce((count, group) => count + group.options.length, 0)} matching options across {GROUPS.length} lists</p>
         </div>
 
         {loading ? (
@@ -276,7 +289,7 @@ export default function AdminOptions() {
                     {group.options.map((option) => (
                       <tr key={option.id}>
                         <td className="admin-table__title">{option.label}</td>
-                        <td className="mono">{option.value || "—"}</td>
+                        <td className="mono">{option.value || "Not available"}</td>
                         <td>{option.sort_order}</td>
                         <td>
                           {option.is_active ? (

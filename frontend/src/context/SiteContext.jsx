@@ -19,7 +19,7 @@ export const FALLBACK_SETTINGS = {
     "Kenya Literature Bureau PLC is a State corporation established in 1947 to publish, print and distribute educational, cultural and scientific materials for Kenya and the region.",
   seo_default_title: "Kenya Literature Bureau PLC | Books, publishing and printing since 1947",
   seo_default_description:
-    "Kenya Literature Bureau PLC publishes and prints CBE, secondary, revision and readers titles. Search KLB books, buy e-books, and enquire about bulk orders or printing services.",
+    "Kenya Literature Bureau PLC publishes and prints CBE, secondary, revision and readers titles. Search the KLB catalogue, find e-book information, or enquire about bulk orders and printing services.",
   og_image: "/assets/og-klb.jpg",
 };
 

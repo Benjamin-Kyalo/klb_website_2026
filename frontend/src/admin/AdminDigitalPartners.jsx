@@ -7,7 +7,7 @@ function LogoThumb({ src }) {
   return src ? (
     <img className="admin-thumb" src={safeImagePath(src)} alt="" width="48" height="48" loading="lazy" style={{ objectFit: "contain" }} />
   ) : (
-    <span className="admin-thumb admin-thumb--empty" aria-hidden="true">—</span>
+    <span className="admin-thumb admin-thumb--empty" aria-hidden="true" />
   );
 }
 
@@ -39,7 +39,7 @@ const partnerColumns = [
       </>
     ),
   },
-  { key: "url", label: "Website", render: (row) => (row.url ? <a href={row.url} rel="noopener" target="_blank">{row.url}</a> : "—") },
+  { key: "url", label: "Website", render: (row) => (row.url ? <a href={row.url} rel="noopener" target="_blank">{row.url}</a> : "Not available") },
   {
     key: "is_active",
     label: "Visible",

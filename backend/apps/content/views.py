@@ -409,6 +409,8 @@ class AdminCareerViewSet(AdminActivityMixin, viewsets.ModelViewSet):
     unpublished_value = False
     queryset = Career.objects.all()
     serializer_class = CareerSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title", "location", "department", "summary"]
 
 
 class AdminTenderViewSet(AdminActivityMixin, viewsets.ModelViewSet):
@@ -419,6 +421,8 @@ class AdminTenderViewSet(AdminActivityMixin, viewsets.ModelViewSet):
     unpublished_value = False
     queryset = Tender.objects.all()
     serializer_class = TenderSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title", "category", "summary"]
 
 
 class AdminResourceViewSet(AdminActivityMixin, viewsets.ModelViewSet):
@@ -426,6 +430,8 @@ class AdminResourceViewSet(AdminActivityMixin, viewsets.ModelViewSet):
     permission_module = "resources"
     queryset = Resource.objects.all()
     serializer_class = ResourceSerializer
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["title", "category", "description"]
 
 
 class AdminDigitalPartnerViewSet(AdminActivityMixin, viewsets.ModelViewSet):

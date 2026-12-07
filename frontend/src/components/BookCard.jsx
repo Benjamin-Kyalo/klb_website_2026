@@ -3,6 +3,9 @@ import { money, safeImagePath } from "../lib/format.js";
 
 export default function BookCard({ book, eager = false, badge = "", hideFeatured = false }) {
   const label = badge || (book.new_arrival ? "New" : book.featured && !hideFeatured ? "Featured" : "");
+  const priceDisplay = book.price ? money(book.price, book.currency) : "Enquire";
+  const priceNote = book.price ? "E-book price where listed · print prices vary" : "Price on request";
+
   return (
     <article className="book-card">
       <Link className="book-card__link" to={`/books/${book.slug}/`}>
@@ -29,7 +32,7 @@ export default function BookCard({ book, eager = false, badge = "", hideFeatured
           <h3 className="book-card__title">{book.title}</h3>
           <div className="book-card__meta">
             <span>{book.subject}</span>
-            <span className="book-card__price">{money(book.price, book.currency)}</span>
+            <span className="book-card__price">{priceDisplay}</span>
           </div>
         </div>
       </Link>

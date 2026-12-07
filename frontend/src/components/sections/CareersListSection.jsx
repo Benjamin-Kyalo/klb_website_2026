@@ -70,7 +70,7 @@ export default function CareersListSection({ section }) {
                       </p>
                     ) : closingSoon ? (
                       <p className="muted-meta" style={{ color: "var(--yellow, #7b5a10)", fontWeight: 600 }}>
-                        Closing soon — apply before {formatDate(job.closing_date)}.
+                        Closing soon. Apply before {formatDate(job.closing_date)}.
                       </p>
                     ) : null}
                   </div>

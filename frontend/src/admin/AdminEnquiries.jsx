@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatDate } from "../lib/format.js";
@@ -143,13 +144,20 @@ function EnquiryCard({ enquiry, onSaved, onDeleted }) {
 }
 
 export default function AdminEnquiries() {
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const [tab, setTab] = useState("all");
-  const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const [search, setSearch] = useState(routeSearch);
+  const [appliedSearch, setAppliedSearch] = useState(routeSearch);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    setSearch(routeSearch);
+    setAppliedSearch(routeSearch);
+  }, [routeSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);

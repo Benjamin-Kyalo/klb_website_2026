@@ -43,6 +43,26 @@ export default function Header() {
   const searchShellRef = useRef(null);
   const menuButtonRef = useRef(null);
   const mobileCloseRef = useRef(null);
+  useEffect(() => {
+    const header = document.getElementById("siteHeader");
+    if (!header) return undefined;
+
+    let frame = 0;
+    const updateScrollState = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        header.classList.toggle("is-scrolled", window.scrollY > 24);
+        frame = 0;
+      });
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const hasFilters = Boolean(filters.collection || filters.level || filters.subject);
 
@@ -261,10 +281,6 @@ export default function Header() {
                     {item.panel ? (
                       <div className="nav-panel nav-panel--wide" id={panelId}>
                         <div className="nav-panel-grid">
-                          <div className="nav-panel-intro">
-                            <strong>{item.label}</strong>
-                            <p>{item.panel.intro}</p>
-                          </div>
                           {item.panel.columns.map((column) => (
                             <div key={column.title}>
                               <h3>{column.title}</h3>
@@ -298,12 +314,12 @@ export default function Header() {
               type="button"
               ref={searchButtonRef}
               onClick={openSearch}
-              aria-label="Search books"
+              aria-label="Search the catalogue"
             >
               <SearchIcon />
             </button>
             <Link className="btn btn--primary btn--sm btn--header" to="/books/">
-              Browse books
+              Browse catalogue
             </Link>
             <button
               className="icon-btn menu-toggle"
@@ -400,13 +416,13 @@ export default function Header() {
         >
           <div className="search-shell" ref={searchShellRef}>
             <h2 className="sr-only" id="searchTitle">
-              Search KLB books
+              Search the KLB catalogue
             </h2>
             <form className="search-form search-form--stack" onSubmit={handleSearchSubmit} role="search">
               <div className="search-form__row">
                 <SearchIcon />
                 <label className="sr-only" htmlFor="siteSearch">
-                  Search books, subjects or levels
+                  Search titles, subjects or levels
                 </label>
                 <input
                   id="siteSearch"

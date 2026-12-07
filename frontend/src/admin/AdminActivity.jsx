@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { MODULES } from "../lib/permissions.js";
 import { formatDateTime } from "../lib/format.js";
@@ -35,6 +36,8 @@ function moduleLabel(key) {
 }
 
 export default function AdminActivity() {
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const [rows, setRows] = useState([]);
   const [actors, setActors] = useState([]);
   const [count, setCount] = useState(0);
@@ -45,6 +48,13 @@ export default function AdminActivity() {
   const [exporting, setExporting] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!routeSearch) return;
+    setDraft((current) => ({ ...current, search: routeSearch }));
+    setApplied((current) => ({ ...current, search: routeSearch }));
+    setPage(1);
+  }, [routeSearch]);
 
   const pageSize = 40;
 
@@ -334,9 +344,9 @@ export default function AdminActivity() {
                         </span>
                       </td>
                       <td>{moduleLabel(entry.module)}</td>
-                      <td className="admin-table__title">{entry.object_label || "—"}</td>
+                      <td className="admin-table__title">{entry.object_label || "Not available"}</td>
                       <td>
-                        {entry.detail || "—"}
+                        {entry.detail || "Not available"}
                         {entry.ip_address ? (
                           <>
                             <br />

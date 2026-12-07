@@ -143,7 +143,7 @@ const newsColumns = [
   {
     key: "featured",
     label: "Featured",
-    render: (row) => (row.featured ? "Yes" : "—"),
+    render: (row) => (row.featured ? "Yes" : "Not available"),
   },
 ];
 
@@ -204,7 +204,7 @@ const careerColumns = [
   { key: "title", label: "Vacancy", className: "admin-table__title" },
   { key: "department", label: "Department" },
   { key: "location", label: "Location" },
-  { key: "closing_date", label: "Closes", render: (row) => (row.closing_date ? formatDate(row.closing_date) : "—") },
+  { key: "closing_date", label: "Closes", render: (row) => (row.closing_date ? formatDate(row.closing_date) : "Not available") },
   { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
 ];
 
@@ -249,8 +249,8 @@ const tenderFields = [
 const tenderColumns = [
   { key: "title", label: "Tender", className: "admin-table__title" },
   { key: "category", label: "Category" },
-  { key: "published_on", label: "Published", render: (row) => (row.published_on ? formatDate(row.published_on) : "—") },
-  { key: "closing_date", label: "Closing", render: (row) => (row.closing_date ? formatDate(row.closing_date) : "—") },
+  { key: "published_on", label: "Published", render: (row) => (row.published_on ? formatDate(row.published_on) : "Not available") },
+  { key: "closing_date", label: "Closing", render: (row) => (row.closing_date ? formatDate(row.closing_date) : "Not available") },
   { key: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
 ];
 

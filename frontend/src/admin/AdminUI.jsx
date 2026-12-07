@@ -1,14 +1,15 @@
 import { Link } from "react-router-dom";
 
-export function PageHead({ title, lead, actions }) {
+export function PageHead({ title, lead, actions, eyebrow = "KLB Administration" }) {
   return (
-    <div className="admin-pagehead">
-      <div>
+    <header className="admin-pagehead">
+      <div className="admin-pagehead__copy">
+        {eyebrow ? <p className="admin-pagehead__eyebrow">{eyebrow}</p> : null}
         <h1>{title}</h1>
         {lead ? <p className="admin-lead">{lead}</p> : null}
       </div>
       {actions ? <div className="admin-pagehead__actions">{actions}</div> : null}
-    </div>
+    </header>
   );
 }
 
@@ -16,10 +17,10 @@ export function Card({ title, actions, children, className = "", style }) {
   return (
     <section className={`admin-card ${className}`.trim()} style={style}>
       {title || actions ? (
-        <div className="admin-card__head">
+        <header className="admin-card__head">
           {title ? <h2>{title}</h2> : <span />}
-          {actions}
-        </div>
+          {actions ? <div className="admin-card__actions">{actions}</div> : null}
+        </header>
       ) : null}
       {children}
     </section>
@@ -32,9 +33,9 @@ export function Alert({ kind = "success", children, onClose }) {
     kind === "error" ? "admin-flash admin-flash--error" : kind === "warn" ? "admin-flash admin-flash--warn" : "admin-flash";
   return (
     <div className={cls} role={kind === "error" ? "alert" : "status"}>
-      {children}
+      <span>{children}</span>
       {onClose ? (
-        <button type="button" className="admin-flash__close" onClick={onClose} aria-label="Dismiss">
+        <button type="button" className="admin-flash__close" onClick={onClose} aria-label="Dismiss message">
           ×
         </button>
       ) : null}
@@ -48,17 +49,12 @@ export function Field({ label, htmlFor, hint, error, children, className = "", r
       {label ? (
         <label htmlFor={htmlFor}>
           {label}
-          {required ? (
-            <span className="field__required" aria-hidden="true">
-              {" "}
-              *
-            </span>
-          ) : null}
+          {required ? <span className="field__required" aria-hidden="true"> *</span> : null}
         </label>
       ) : null}
       {children}
       {hint ? <span className="hint">{hint}</span> : null}
-      {error ? <span className="field-error">{error}</span> : null}
+      {error ? <span className="field-error" role="alert">{error}</span> : null}
     </div>
   );
 }
@@ -74,11 +70,7 @@ export function EmptyState({ title, children, action }) {
 }
 
 export function BackLink({ to, children = "Back" }) {
-  return (
-    <Link className="admin-backlink" to={to}>
-      ← {children}
-    </Link>
-  );
+  return <Link className="admin-backlink" to={to}>← {children}</Link>;
 }
 
 export function StatusBadge({ status }) {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { admin } from "../lib/api.js";
 import { formatDate } from "../lib/format.js";
 import { useSite } from "../context/SiteContext.jsx";
@@ -7,14 +7,21 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { Alert, Card, EmptyState, PageHead, StatusBadge } from "./AdminUI.jsx";
 
 export default function AdminPages() {
+  const [searchParams] = useSearchParams();
+  const routeSearch = searchParams.get("search") || "";
   const { reload: reloadSite } = useSite();
   const { can } = useAuth();
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const [search, setSearch] = useState(routeSearch);
+  const [appliedSearch, setAppliedSearch] = useState(routeSearch);
+
+  useEffect(() => {
+    setSearch(routeSearch);
+    setAppliedSearch(routeSearch);
+  }, [routeSearch]);
 
   const load = useCallback(async () => {
     setLoading(true);

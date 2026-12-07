@@ -102,15 +102,15 @@ export default function AdminAccount() {
           <dl className="admin-facts admin-facts--stacked">
             <div>
               <dt>Name</dt>
-              <dd>{user?.display_name || "—"}</dd>
+              <dd>{user?.display_name || "Not available"}</dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd>{user?.email || "—"}</dd>
+              <dd>{user?.email || "Not available"}</dd>
             </div>
             <div>
               <dt>Username</dt>
-              <dd>{user?.username || "—"}</dd>
+              <dd>{user?.username || "Not available"}</dd>
             </div>
             <div>
               <dt>Role</dt>
@@ -120,7 +120,7 @@ export default function AdminAccount() {
             </div>
             <div>
               <dt>Last signed in</dt>
-              <dd>{user?.last_login ? formatDate(user.last_login) : "—"}</dd>
+              <dd>{user?.last_login ? formatDate(user.last_login) : "Not available"}</dd>
             </div>
           </dl>
           <p className="muted-meta" style={{ marginTop: "1rem" }}>

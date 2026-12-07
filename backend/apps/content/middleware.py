@@ -27,11 +27,11 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
             csp = (
                 "default-src 'self'; "
                 "script-src 'self' 'unsafe-inline' https://code.tidio.co https://*.tidio.co; "
-                "style-src 'self' 'unsafe-inline'; "
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "img-src 'self' data: https:; "
                 # The Tidio live-chat widget loads its webfonts, notification
                 # sound and chat frame from these hosts.
-                "font-src 'self' data: https://code.tidio.co https://*.tidio.co; "
+                "font-src 'self' data: https://code.tidio.co https://*.tidio.co https://fonts.gstatic.com; "
                 "media-src 'self' https://code.tidio.co https://*.tidio.co; "
                 "frame-src 'self' https://code.tidio.co https://*.tidio.co; "
                 "connect-src 'self' https://code.tidio.co https://*.tidio.co wss://*.tidio.co; "

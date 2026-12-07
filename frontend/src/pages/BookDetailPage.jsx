@@ -81,7 +81,7 @@ export default function BookDetailPage() {
     [collectionLabel, book.level].filter(Boolean).join(" · ") ||
     book.category ||
     "KLB catalogue";
-  const description = `${book.title} — ${book.subject || collectionLabel || book.category || "KLB title"} for ${
+  const description = `${book.title}. ${book.subject || collectionLabel || book.category || "KLB title"} for ${
     book.level || "learners"
   }, published by Kenya Literature Bureau PLC. View details, price and buying options.`;
   const coverImage = book.cover_url ? safeImagePath(book.cover_url) : "";

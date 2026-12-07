@@ -13,6 +13,7 @@ import "./styles/react.css";
 import "./styles/admin.css";
 import "./styles/admin-react.css";
 import "./styles/accessibility.css";
+import "./styles/theme.css";
 
 // Apply saved accessibility preferences before the first render so the page
 // does not flash at the default size or colour scheme.

@@ -1,0 +1,865 @@
+/* KLB editorial theme: book-led, practical and grounded in the existing brand. */
+:root {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Segoe UI", Arial, sans-serif;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 2px 8px rgba(6, 47, 78, 0.08);
+  --shadow-md: 0 12px 28px -18px rgba(6, 47, 78, 0.35);
+  --shadow-lg: 0 20px 44px -28px rgba(6, 47, 78, 0.4);
+  --shadow-cover: 0 16px 28px -18px rgba(6, 47, 78, 0.48);
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+}
+
+body {
+  font-size: clamp(0.98rem, 0.95rem + 0.12vw, 1.06rem);
+  line-height: 1.62;
+}
+
+h1,
+h2,
+h3,
+h4,
+.pull-quote {
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+}
+
+.section {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.section--tight {
+  padding-block: clamp(1.6rem, 4vw, 2.6rem);
+}
+
+.kicker {
+  gap: 0;
+  margin-bottom: 0.85rem;
+  color: var(--blue-deep);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+/* A clear, paper colored masthead gives the KLB lockup room to lead. */
+.site-utility {
+  background: #e1f1f9;
+  color: var(--ink);
+  border-bottom: 1px solid #bdd8e7;
+}
+
+.site-utility .utility-links a {
+  color: var(--ink);
+}
+
+.site-utility .utility-links a:hover {
+  color: var(--blue-deep);
+}
+
+.site-header,
+.site-header.is-scrolled {
+  background: #ffffff;
+  border-top: 2px solid #d5ebf6;
+  border-bottom: 1px solid #c5dce8;
+  box-shadow: 0 4px 14px -12px rgba(6, 47, 78, 0.45);
+  backdrop-filter: none;
+}
+
+.site-header .brand-name,
+.site-header .nav-link,
+.site-header .icon-btn {
+  color: var(--ink-2);
+}
+
+.site-header .brand-tagline {
+  color: var(--muted);
+}
+
+.site-header .nav-link {
+  min-height: 44px;
+  border-radius: var(--radius-xs);
+  font-size: 0.84rem;
+}
+
+.site-header .nav-link:hover,
+.site-header .nav-link[aria-expanded="true"],
+.site-header .nav-item.is-active > .nav-link {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.site-header .nav-link[aria-current="page"] {
+  color: var(--blue-deep);
+  box-shadow: inset 0 -2px 0 var(--blue-deep);
+}
+
+.site-header .icon-btn:hover {
+  background: var(--blue-soft);
+  border-color: var(--line-strong);
+}
+
+.site-header .search-desktop {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  filter: none;
+  opacity: 1;
+}
+
+.site-header .btn--primary {
+  --btn-bg: var(--blue-deep);
+  --btn-border: var(--blue-deep);
+}
+
+.site-header .btn--primary:hover {
+  --btn-bg: var(--ink);
+  --btn-border: var(--ink);
+}
+
+.site-shell .hero-search button,
+.site-shell .catalogue-search button {
+  min-height: 44px;
+  border: 1px solid var(--blue-deep);
+  border-radius: var(--radius-xs);
+  background: var(--blue-deep);
+  color: #fff;
+  font-weight: 700;
+  opacity: 1;
+  filter: none;
+  text-shadow: none;
+}
+
+.site-shell .hero-search button:hover,
+.site-shell .catalogue-search button:hover {
+  border-color: var(--ink-2);
+  background: var(--ink-2);
+  color: #fff;
+}
+
+.site-shell .hero-search button:focus-visible,
+.site-shell .catalogue-search button:focus-visible,
+.site-header .search-desktop:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.brand-mark {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.btn {
+  border-radius: var(--radius-xs);
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+
+.btn--primary {
+  --btn-bg: var(--blue-deep);
+  --btn-border: var(--blue-deep);
+}
+
+.btn--primary:hover {
+  --btn-bg: var(--ink);
+  --btn-border: var(--ink);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Keep the hero focused on KLB's real publications, not decorative effects. */
+.hero {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  background: var(--paper);
+}
+
+.hero::before,
+.hero::after,
+.page-hero::before {
+  display: none;
+}
+
+.hero-eyebrow {
+  margin-bottom: 1.1rem;
+  padding: 0 0 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  color: var(--blue-deep);
+  letter-spacing: 0.12em;
+}
+
+.hero h1 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 2rem + 5vw, 6.4rem);
+  line-height: 1.01;
+  letter-spacing: -0.04em;
+}
+
+.hero h1 em {
+  color: var(--blue-deep);
+  font-weight: 500;
+}
+
+.hero .lede {
+  max-width: 56ch;
+  color: var(--muted);
+  line-height: 1.62;
+}
+
+.hero-art {
+  min-height: 420px;
+}
+
+.hero-art::before {
+  inset: 7% 7% 8%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper-2);
+  opacity: 1;
+}
+
+.hero-art::after {
+  display: none;
+}
+
+.cover-stack {
+  transform: none;
+}
+
+.cover-stack .cover-a {
+  transform: translateY(1.8rem) rotate(-3deg);
+}
+
+.cover-stack .cover-b {
+  transform: translateY(-0.5rem) scale(1.04);
+}
+
+.cover-stack .cover-c {
+  transform: translateY(2.4rem) rotate(3deg);
+}
+
+.cover-stack .cover-d {
+  transform: translateY(-0.25rem) rotate(-1deg);
+}
+
+.hero-badge {
+  right: 2%;
+  bottom: 4%;
+  width: 100px;
+  height: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-xs);
+  background: var(--ink);
+  box-shadow: var(--shadow-md);
+  transform: none;
+}
+
+.hero-note {
+  border-left-color: var(--blue-deep);
+  border-radius: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-search {
+  border-radius: var(--radius-xs);
+  background: var(--white);
+}
+
+.hero-search button,
+.catalogue-search button {
+  border-radius: 2px;
+  background: var(--blue-deep);
+}
+
+/* Publication covers stay the visual focus; metadata stays quiet and scannable. */
+.book-card__media {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.book-card:hover .book-card__media {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-cover);
+}
+
+.book-card__badge,
+.job__tag,
+.tender__tag {
+  border-radius: 2px;
+}
+
+.section-head h2,
+.section-head--editorial h2 {
+  max-width: 18ch;
+  font-size: clamp(1.8rem, 1.4rem + 1.7vw, 2.8rem);
+  line-height: 1.12;
+}
+
+.section-head p,
+.section-head--editorial .lede {
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.62;
+}
+
+.news-card {
+  border-top-width: 1px;
+}
+
+.news-list__item,
+.resource-row,
+.process-step {
+  border-color: var(--line-strong);
+}
+
+.page-hero,
+.catalogue-hero {
+  background: var(--paper-2);
+  border-bottom-color: var(--line-strong);
+}
+
+.page-hero h1,
+.catalogue-hero h1 {
+  line-height: 1.08;
+}
+
+.catalogue-search,
+.catalogue-search:focus-within {
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.catalogue-layout {
+  padding-block: 2rem clamp(3rem, 7vw, 6rem);
+}
+
+.filter-chip,
+.tab {
+  border-radius: var(--radius-xs);
+}
+
+.filter-chip.is-active,
+.tab[aria-selected="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.site-footer {
+  border-top: 4px solid var(--blue);
+}
+
+.footer-logo-plate {
+  border-radius: var(--radius-xs);
+}
+
+.nav-panel {
+  border-radius: var(--radius-xs);
+  background: var(--paper-2);
+  backdrop-filter: none;
+}
+
+.site-shell .filter-chip.is-active,
+.site-shell .tab[aria-selected="true"] {
+  border-color: var(--blue-deep);
+  background: var(--blue-deep);
+  color: var(--white);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-block: 2.25rem 3rem;
+  }
+
+  .hero-art {
+    min-height: 340px;
+  }
+
+  .hero-badge {
+    right: 0;
+    bottom: 0;
+    width: 82px;
+    height: 82px;
+  }
+
+  .cover-stack .cover-a {
+    transform: translateY(1.1rem) rotate(-2deg);
+  }
+
+  .cover-stack .cover-c {
+    transform: translateY(1.5rem) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Public-site refinements use the established KLB palette and type tokens. */
+.site-shell {
+  --ink: #24475e;
+  --ink-2: #315f7b;
+  --ink-3: #477d9d;
+  --paper: #f3faff;
+  --paper-2: #e2f3fc;
+  --paper-3: #cce9f8;
+  --blue: #168bc4;
+  --blue-deep: #0875b9;
+  --blue-soft: #dff2fc;
+  --muted: #506c7d;
+  --muted-on-ink: #e7f5fc;
+  --line: rgba(20, 108, 154, 0.16);
+  --line-strong: rgba(20, 108, 154, 0.32);
+  --line-on-ink: rgba(255, 255, 255, 0.24);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.site-shell .hero {
+  background: var(--paper-2);
+  padding-block: clamp(3rem, 6vw, 5.6rem);
+}
+
+.site-shell .hero-grid {
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.site-shell .hero h1,
+.site-shell .catalogue-hero h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.site-shell .hero h1 {
+  max-width: 11ch;
+  font-size: clamp(2.7rem, 4.5vw, 4.25rem);
+}
+
+.site-shell .hero h1 em {
+  color: var(--blue);
+}
+
+.site-shell .hero .lede,
+.site-shell .catalogue-hero p {
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.site-shell .hero-search,
+.site-shell .catalogue-search {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  box-shadow: none;
+}
+
+.site-shell .hero-art::before,
+.site-shell .hero-art::after {
+  display: none;
+}
+
+.site-shell .hero-badge {
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-sm);
+}
+
+.site-shell .section {
+  padding-block: clamp(3.5rem, 6vw, 6rem);
+}
+
+.site-shell .section-head {
+  align-items: end;
+  margin-bottom: 2rem;
+}
+
+.site-shell .section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.site-shell .section-head p {
+  max-width: 58ch;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.site-shell .kicker {
+  color: var(--blue-deep);
+}
+
+.site-shell .book-card__quick {
+  left: 0.45rem;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  min-height: 44px;
+  border-radius: var(--radius-xs);
+  background: var(--blue-deep);
+  color: var(--white);
+  opacity: 1;
+  transform: none;
+}
+
+.site-shell .catalogue-hero {
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+  padding-block: 2rem 2.8rem;
+}
+
+.site-shell .catalogue-hero h1 {
+  font-size: clamp(2.5rem, 4.4vw, 3.8rem);
+}
+
+.site-shell .catalogue-layout {
+  gap: clamp(1.5rem, 3vw, 2.8rem);
+  padding-top: 2.4rem;
+}
+
+.site-shell .filters {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--white);
+  padding: 1.15rem;
+}
+
+.site-shell .filters__head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.8rem;
+}
+
+.site-shell .filters__head strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.site-shell .catalogue-toolbar {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+  margin-bottom: 1.3rem;
+}
+
+.site-shell .catalogue-grid {
+  gap: clamp(1rem, 2vw, 1.8rem);
+}
+
+.site-shell .book-detail {
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: 2.5rem 5rem;
+}
+
+.site-shell .book-detail__cover .book-cover {
+  border-radius: 2px;
+  box-shadow: var(--shadow-cover);
+}
+
+.site-shell .book-detail h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.site-shell .book-detail__price {
+  border-block: 1px solid var(--line);
+  background: transparent;
+  padding: 1rem 0;
+}
+
+.site-shell .meta-list {
+  border-top: 1px solid var(--line);
+}
+
+.site-shell .meta-list > div {
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.65rem;
+}
+
+.site-shell .book-description {
+  margin-top: 2rem;
+}
+
+.site-shell .book-description h2 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+.site-shell .breadcrumbs {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.site-shell .breadcrumbs a {
+  color: var(--blue-deep);
+}
+
+.site-shell input,
+.site-shell select,
+.site-shell textarea {
+  border-radius: var(--radius-xs);
+  border-color: var(--line-strong);
+}
+
+.site-shell input:focus,
+.site-shell select:focus,
+.site-shell textarea:focus {
+  border-color: var(--blue-deep);
+  box-shadow: 0 0 0 3px rgba(6, 95, 150, 0.12);
+}
+
+/* Content stays visible without scroll-triggered entrance effects. */
+.site-shell .reveal,
+.site-shell .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.site-shell .reveal-delay-1,
+.site-shell .reveal-delay-2,
+.site-shell .reveal-delay-3 {
+  transition-delay: 0s;
+}
+
+.site-shell .reveal.is-visible .book-card,
+.site-shell .reveal.is-visible .news-card,
+.site-shell .reveal.is-visible .resource-card,
+.site-shell .reveal.is-visible .tender,
+.site-shell .page-transition {
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  .site-shell .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .site-shell .hero-art {
+    max-width: 620px;
+    margin-inline: auto;
+  }
+
+  .site-shell .catalogue-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .site-shell .filters {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-shell {
+    --gutter: 1rem;
+  }
+
+  .site-shell .header-inner {
+    min-height: 68px;
+  }
+
+  .site-shell .hero {
+    padding-block: 2.8rem 3.2rem;
+  }
+
+  .site-shell .hero h1 {
+    font-size: clamp(2.65rem, 13vw, 4rem);
+  }
+
+  .site-shell .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .site-shell .section-head {
+    display: block;
+  }
+
+  .site-shell .section-head__action {
+    margin-top: 1rem;
+  }
+
+  .site-shell .catalogue-hero {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .site-shell .catalogue-search {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0.65rem;
+  }
+
+  .site-shell .catalogue-search button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .site-shell .catalogue-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .site-shell .catalogue-toolbar__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .site-shell .book-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .site-shell .book-detail__cover {
+    max-width: 270px;
+    margin-inline: auto;
+  }
+
+  .site-shell .book-detail__actions {
+    display: grid;
+  }
+
+  .site-shell .book-detail__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .site-shell .footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .site-shell .footer-bottom ul {
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell *,
+  .site-shell *::before,
+  .site-shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.site-shell .header-inner {
+  transition: min-height 180ms var(--ease);
+}
+
+.site-shell .site-header.is-scrolled .header-inner {
+  min-height: calc(var(--header-h) - 0.65rem);
+}
+
+.site-shell .site-header.is-scrolled .brand-mark {
+  width: 46px;
+  height: 46px;
+}
+
+.site-shell .section--ink,
+.site-shell .digital-band,
+.site-shell .site-footer,
+.site-shell .collection-tile--ink {
+  background: #0875b9;
+}
+
+.site-shell .hero-badge {
+  background: #0875b9;
+}
+
+.site-shell .btn:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.site-shell .book-card:hover .book-card__media {
+  transform: none;
+}
+
+.site-shell .resource-card:hover {
+  transform: none;
+}
+/* A discreet, labelled control for returning to the start of long pages. */
+.back-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background: var(--blue-deep);
+  color: var(--white);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.back-to-top:hover {
+  background: var(--ink);
+}
+
+.back-to-top:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+html.a11y-reduced-motion .back-to-top {
+  transition: none;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none;
+    transform: none;
+  }
+}
+.site-shell .brand-tagline,
+.site-shell .hero-eyebrow,
+.site-shell .kicker {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.site-shell .nav-panel h3 {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* Keep button labels readable when header or hover styles change the fill. */
+.site-shell .btn--primary,
+.site-shell .btn--primary:hover,
+.site-shell .btn--primary:focus-visible {
+  --btn-fg: #fff;
+  color: #fff;
+}

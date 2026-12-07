@@ -116,9 +116,9 @@ export default function AdminThemes() {
                 {themes.map((t) => (
                   <tr key={t.id}>
                     <td className="admin-table__title">{t.name}</td>
-                    <td><code>{t.css_class || "—"}</code></td>
-                    <td>{t.start_date || "—"}</td>
-                    <td>{t.end_date || "—"}</td>
+                    <td><code>{t.css_class || "Not available"}</code></td>
+                    <td>{t.start_date || "Not available"}</td>
+                    <td>{t.end_date || "Not available"}</td>
                     <td><StatusBadge status={t.status === "active" ? "published" : t.status === "scheduled" ? "new" : "draft"} /></td>
                     <td>{t.is_active ? "Yes" : "No"}</td>
                     <td className="admin-table__actions">

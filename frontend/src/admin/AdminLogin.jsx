@@ -32,58 +32,70 @@ export default function AdminLogin() {
 
   return (
     <main className="admin-login">
-      <div className="admin-login__card">
-        <div className="admin-login__brand">
-          <span className="admin-login__logo">
-            <img src="/assets/klb-emblem.png" alt="" width="482" height="482" />
-          </span>
-          <div>
-            <strong>Content manager</strong>
-            <small>Kenya Literature Bureau PLC</small>
+      <div className="admin-login__layout">
+        <section className="admin-login__intro" aria-label="KLB administration">
+          <div className="admin-login__brand">
+            <span className="admin-login__logo">
+              <img src="/assets/klb-emblem.png" alt="" width="482" height="482" />
+            </span>
+            <div>
+              <strong>Kenya Literature Bureau PLC</strong>
+              <small>Administration workspace</small>
+            </div>
           </div>
-        </div>
-        <h1>Staff sign in</h1>
-        <p className="admin-lead">Use the email and password issued by your site administrator.</p>
+          <p className="admin-login__eyebrow">STAFF ACCESS</p>
+          <h1>Manage KLB's digital publishing presence.</h1>
+          <p className="admin-login__intro-copy">
+            Sign in to manage website pages, publications, resources and institutional communications.
+          </p>
+          <div className="admin-login__rule" aria-hidden="true" />
+          <p className="admin-login__restricted">This area is restricted to authorised KLB staff.</p>
+        </section>
 
-        {error ? (
-          <div className="admin-flash admin-flash--error" role="alert">
-            {error}
-          </div>
-        ) : null}
+        <section className="admin-login__card" aria-labelledby="admin-login-heading">
+          <p className="admin-login__card-kicker">Welcome</p>
+          <h2 id="admin-login-heading">Staff sign in</h2>
+          <p className="admin-lead">Use the email address and password issued by your site administrator.</p>
 
-        <form onSubmit={handleSubmit}>
-          <Field label="Email address" htmlFor="email">
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              autoComplete="username"
-              autoFocus
-            />
-          </Field>
-          <Field label="Password" htmlFor="password">
-            <input
-              id="password"
-              name="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </Field>
-          <button className="btn btn--primary btn--block" type="submit" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
+          {error ? (
+            <div className="admin-flash admin-flash--error" role="alert">{error}</div>
+          ) : null}
 
-        <p className="admin-login__note">
-          <Link to="/">← Back to klb.co.ke</Link>
-        </p>
+          <form onSubmit={handleSubmit}>
+            <Field label="Email address" htmlFor="email" required>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                autoComplete="username"
+                autoFocus
+              />
+            </Field>
+            <Field label="Password" htmlFor="password" required>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </Field>
+            <button className="btn btn--primary btn--block" type="submit" disabled={busy}>
+              {busy ? "Signing in…" : "Sign in to administration"}
+            </button>
+          </form>
+
+          <p className="admin-login__note">
+            <Link to="/">← Return to klb.co.ke</Link>
+          </p>
+        </section>
       </div>
+      <footer className="admin-login__footer">Kenya Literature Bureau PLC · Administration</footer>
     </main>
   );
 }

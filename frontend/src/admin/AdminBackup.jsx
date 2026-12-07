@@ -36,7 +36,7 @@ function componentList(record) {
 }
 
 function formatSize(bytes) {
-  if (!bytes) return "—";
+  if (!bytes) return "Not available";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -512,11 +512,11 @@ function FragmentRow({
           </small>
         </td>
         <td className="activity-table__time">
-          {formatDateTime(record.created_at) || "—"}
+          {formatDateTime(record.created_at) || "Not available"}
           <br />
           <small>by {record.created_by_name || "System / unknown"}</small>
         </td>
-        <td>{record.size ? formatSize(record.size) : "—"}</td>
+        <td>{record.size ? formatSize(record.size) : "Not available"}</td>
         <td>
           <span className={statusClass(record.status)}>
             {STATUS_LABELS[record.status] || record.status || "Successful"}

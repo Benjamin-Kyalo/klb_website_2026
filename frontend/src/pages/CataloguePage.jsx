@@ -10,7 +10,7 @@ import { CloseIcon, SearchIcon } from "../components/Icons.jsx";
 
 const SORT_OPTIONS = [
   { value: "", label: "Catalogue order" },
-  { value: "title", label: "Title A–Z" },
+  { value: "title", label: "Title A to Z" },
   { value: "price", label: "Price: low to high" },
   { value: "-price", label: "Price: high to low" },
   { value: "-new_arrival", label: "New arrivals first" },
@@ -156,20 +156,58 @@ export default function CataloguePage() {
         jsonLd={jsonLd}
       />
 
+      {/* CBE Curriculum Navigator */}
+      <nav className="cbe-navigator" aria-label="CBE curriculum navigator">
+        <div className="cbe-navigator__header">
+          <h2 className="cbe-navigator__title">CBE curriculum</h2>
+          <p className="cbe-navigator__subtitle">Select your grade and learning area</p>
+        </div>
+        <div className="cbe-navigator__grid">
+          <div className="cbe-navigator__filter">
+            <label htmlFor="cbe-grade" className="cbe-navigator__label">Grade</label>
+            <select
+              id="cbe-grade"
+              onChange={(e) => updateParam("collection", e.target.value === "all" ? "" : `CBE+${e.target.value}`)}
+              aria-label="Select CBE grade"
+            >
+              <option value="">All grades</option>
+              {CBE_GRADES.map((grade) => (
+                <option key={grade.value} value={grade.value}>
+                  {grade.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cbe-navigator__filter">
+            <label htmlFor="cbe-subject" className="cbe-navigator__label">Subject</label>
+            <select
+              id="cbe-subject"
+              onChange={(e) => updateParam("subject", e.target.value)}
+              aria-label="Select subject"
+            >
+              <option value="">All subjects</option>
+              <option value="mathematics">Mathematics</option>
+              <option value="english">English</option>
+              <option value="science">Science</option>
+              <option value="kiswahili">Kiswahili</option>
+            </select>
+          </div>
+        </div>
+      </nav>
+
       <section className="catalogue-hero">
         <div className="container">
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <a href="/">Home</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Books</span>
+            <span aria-current="page">Catalogue</span>
           </nav>
           <div className="catalogue-hero__row">
             <div>
               <p className="kicker">The KLB catalogue</p>
               <h1>Find your next book.</h1>
               <p>
-                Every title we can currently verify from the KLB ebookstore — curriculum course books, revision
-                guides, readers and reference. Search by title, subject or level.
+                Browse KLB curriculum course books, revision guides, readers and reference titles. Search by title, subject or level.
               </p>
             </div>
             <form className="catalogue-search" onSubmit={submitSearch} role="search">
@@ -385,7 +423,20 @@ const ALL_LABELS = {
   Category: "All categories",
   Subject: "All subjects",
   Language: "All languages",
+  Grade: "All grades",
 };
+
+// CBE grade levels mapping to collections
+const CBE_GRADES = [
+  { value: "grade-1", label: "Grade 1" },
+  { value: "grade-2", label: "Grade 2" },
+  { value: "grade-3", label: "Grade 3" },
+  { value: "grade-4", label: "Grade 4" },
+  { value: "grade-5", label: "Grade 5" },
+  { value: "grade-6", label: "Grade 6" },
+  { value: "grade-7", label: "Grade 7" },
+  { value: "grade-8", label: "Grade 8" },
+];
 
 function FilterGroup({ title, field, values, selected, labels = {}, onChange, collapsed = false }) {
   if (!values || !values.length) return null;
