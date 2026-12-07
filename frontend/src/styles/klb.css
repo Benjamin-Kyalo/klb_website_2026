@@ -1442,6 +1442,25 @@ p {
   font-weight: 700;
 }
 
+.book-card__save {
+  margin-top: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue-deep);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.book-card__save:hover,
+.book-card__save:focus-visible {
+  color: var(--blue);
+}
+
 /* Featured filter tabs */
 .tabs {
   display: flex;

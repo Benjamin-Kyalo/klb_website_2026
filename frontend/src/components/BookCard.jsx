@@ -1,10 +1,19 @@
 import { Link } from "react-router-dom";
 import { money, safeImagePath } from "../lib/format.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { readReadingList, toggleReadingList } from "../lib/readingList.js";
 
 export default function BookCard({ book, eager = false, badge = "", hideFeatured = false }) {
   const [saved, setSaved] = useState(() => readReadingList().some((item) => item.slug === book.slug));
+  useEffect(() => {
+    const sync = () => setSaved(readReadingList().some((item) => item.slug === book.slug));
+    window.addEventListener("klb-reading-list-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("klb-reading-list-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [book.slug]);
   const label = badge || (book.new_arrival ? "New" : book.featured && !hideFeatured ? "Featured" : "");
   const priceDisplay = book.price ? money(book.price, book.currency) : "Enquire";
   const priceNote = book.price ? "E-book price where listed · print prices vary" : "Price on request";
@@ -39,8 +48,8 @@ export default function BookCard({ book, eager = false, badge = "", hideFeatured
           </div>
         </div>
       </Link>
-      <button className="btn btn--secondary" type="button" aria-pressed={saved} onClick={() => setSaved(toggleReadingList(book).some((item) => item.slug === book.slug))}>
-        {saved ? "Remove from reading list" : "Save to reading list"}
+      <button className="book-card__save" type="button" aria-pressed={saved} aria-label={saved ? `Remove ${book.title} from your reading list` : `Save ${book.title} to your reading list`} title={saved ? "Remove from reading list" : "Save to reading list"} onClick={() => setSaved(toggleReadingList(book).some((item) => item.slug === book.slug))}>
+        {saved ? "Saved" : "Save title"}
       </button>
     </article>
   );

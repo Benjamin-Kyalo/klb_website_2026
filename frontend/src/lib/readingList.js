@@ -13,9 +13,13 @@ export function toggleReadingList(book) {
   const list = readReadingList();
   const exists = list.some((item) => item.slug === book.slug);
   const next = exists ? list.filter((item) => item.slug !== book.slug) : [...list, { slug: book.slug, title: book.title, isbn: book.isbn || "", cover_url: book.cover_url || book.cover || "" }];
-  window.localStorage.setItem(KEY, JSON.stringify(next));
-  window.dispatchEvent(new Event("klb-reading-list-change"));
+  saveReadingList(next);
   return next;
+}
+
+export function saveReadingList(list) {
+  window.localStorage.setItem(KEY, JSON.stringify(list));
+  window.dispatchEvent(new Event("klb-reading-list-change"));
 }
 
 export function clearReadingList() {

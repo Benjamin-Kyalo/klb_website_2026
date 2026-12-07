@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getDigitalLibrary, getEnquiryStatus, getEvents, getResources, getPublicRequestStatus, registerForEvent, sendEnquiry, submitPublicRequest } from "../lib/api.js";
-import { clearReadingList, readReadingList, toggleReadingList } from "../lib/readingList.js";
+import { clearReadingList, readReadingList, saveReadingList, toggleReadingList } from "../lib/readingList.js";
 import { useSite } from "../context/SiteContext.jsx";
 import { safeImagePath } from "../lib/format.js";
 
@@ -20,16 +20,122 @@ export function ReadingListPage() {
 export function QuoteRequestPage() {
   const [list, setList] = useState(readReadingList);
   const [form, setForm] = useState({ name: "", email: "", phone: "", organisation: "", message: "" });
-  const [result, setResult] = useState(""); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
-  async function submit(event) { event.preventDefault(); setBusy(true); setError(""); try { const response = await sendEnquiry({ ...form, enquiry_type: "bulk", subject: "Bulk catalogue quote request", message: form.message || "Please provide a quote for the selected catalogue titles.", book_requests: list.map((item) => ({ slug: item.slug, quantity: Number(item.quantity || 1) })) }); setResult(response.enquiry?.tracking_token || ""); clearReadingList(); setList([]); } catch (err) { setError(err.message); } finally { setBusy(false); } }
-  return <PageShell title="Request a bulk quote">{result ? <p role="status">Your request has been received. Save this private tracking link: <Link to={`/enquiry-status/${result}/`}>Check enquiry status</Link>.</p> : <form className="form-grid" onSubmit={submit}>
-    <p className="form-grid__full">This form sends a quote request to KLB. It does not take payment.</p>
-    <label>Name<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label><label>Email<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-    <label>Phone<input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label><label>School or organisation<input value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></label>
-    <div className="form-grid__full"><h2>Selected titles</h2>{list.length ? list.map((item) => <label key={item.slug}>{item.title} quantity <input type="number" min="1" max="9999" value={item.quantity || 1} onChange={(e) => { const next = list.map((b) => b.slug === item.slug ? { ...b, quantity: e.target.value } : b); setList(next); localStorage.setItem("klb-reading-list", JSON.stringify(next)); }} /></label>) : <p>No titles selected. <Link to="/books/">Browse the catalogue</Link>.</p>}</div>
-    <label className="form-grid__full">Additional details<textarea rows="4" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
-    {error ? <p role="alert">{error}</p> : null}<button className="btn btn--primary" disabled={busy || !list.length}>{busy ? "Sending…" : "Send quote request"}</button>
-  </form>}</PageShell>;
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const syncList = () => setList(readReadingList());
+    window.addEventListener("klb-reading-list-change", syncList);
+    window.addEventListener("storage", syncList);
+    return () => {
+      window.removeEventListener("klb-reading-list-change", syncList);
+      window.removeEventListener("storage", syncList);
+    };
+  }, []);
+
+  function updateBook(slug, changes) {
+    const next = list.map((item) => item.slug === slug ? { ...item, ...changes } : item);
+    setList(next);
+    saveReadingList(next);
+  }
+
+  function removeBook(slug) {
+    const next = list.filter((item) => item.slug !== slug);
+    setList(next);
+    saveReadingList(next);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!list.length || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await sendEnquiry({
+        ...form,
+        enquiry_type: "bulk",
+        subject: "Bulk catalogue quote request",
+        message: form.message || "Please provide a quote for the selected catalogue titles.",
+        book_requests: list.map((item) => ({ slug: item.slug, quantity: Number(item.quantity || 1) })),
+      });
+      setResult(response.enquiry?.tracking_token || "");
+      clearReadingList();
+      setList([]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="quote-page">
+      <div className="container quote-page__inner">
+        <header className="quote-page__header">
+          <h1>Request a bulk quote</h1>
+          <p>Send KLB the titles and quantities you need. The team will follow up with a quote. No payment is taken here.</p>
+        </header>
+
+        {result ? (
+          <div className="quote-success" role="status">
+            <h2>Your request has been received</h2>
+            <p>Keep the private link below to check its status.</p>
+            <Link className="btn btn--secondary" to={`/enquiry-status/${result}/`}>Check enquiry status</Link>
+          </div>
+        ) : (
+          <form className="quote-form" onSubmit={submit}>
+            <fieldset className="quote-form__contact">
+              <legend>Your contact details</legend>
+              <div className="quote-form__fields">
+                <label>Name<input autoComplete="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+                <label>Email<input autoComplete="email" required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+                <label>Phone<input autoComplete="tel" type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
+                <label>School or organisation<input autoComplete="organization" value={form.organisation} onChange={(e) => setForm({ ...form, organisation: e.target.value })} /></label>
+              </div>
+            </fieldset>
+
+            <section className="quote-form__selection" aria-labelledby="quote-titles-heading">
+              <div className="quote-form__section-head">
+                <div>
+                  <h2 id="quote-titles-heading">Selected titles</h2>
+                  <p>Set the quantity needed for each title.</p>
+                </div>
+                <span className="quote-form__count">{list.length} {list.length === 1 ? "title" : "titles"}</span>
+              </div>
+              {list.length ? (
+                <ul className="quote-title-list">
+                  {list.map((item) => (
+                    <li className="quote-title" key={item.slug}>
+                      <div className="quote-title__details">
+                        <Link to={`/books/${item.slug}/`}>{item.title}</Link>
+                        {item.isbn ? <small>ISBN {item.isbn}</small> : null}
+                      </div>
+                      <label className="quote-title__quantity">Quantity<input aria-label={`Quantity for ${item.title}`} type="number" min="1" max="10000" required value={item.quantity || 1} onChange={(e) => updateBook(item.slug, { quantity: e.target.value })} onBlur={(e) => updateBook(item.slug, { quantity: Math.max(1, Number(e.target.value) || 1) })} /></label>
+                      <button className="quote-title__remove" type="button" onClick={() => removeBook(item.slug)} aria-label={`Remove ${item.title} from this quote`}>Remove</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="quote-empty">
+                  <p>No titles are selected yet.</p>
+                  <Link to="/books/">Browse the catalogue and save titles to your list</Link>
+                </div>
+              )}
+            </section>
+
+            <label className="quote-form__message">Additional details<textarea rows="4" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Add delivery or order details if relevant." /></label>
+            {error ? <p className="quote-form__error" role="alert">{error}</p> : null}
+
+            <footer className="quote-form__actions">
+              <p>Your request is sent to KLB for follow up. No payment is taken here.</p>
+              <button className="btn btn--primary" type="submit" disabled={busy || !list.length}>{busy ? "Sending request…" : "Send quote request"}</button>
+            </footer>
+          </form>
+        )}
+      </div>
+    </section>
+  );
 }
 
 export function DigitalLibraryPage() { const [rows, setRows] = useState([]); const [error, setError] = useState(""); useEffect(() => { getDigitalLibrary().then(setRows).catch((e) => setError(e.message)); }, []); return <PageShell title="Digital library">{error ? <p>{error}</p> : rows.length ? <ul>{rows.map((item) => <li key={item.id}>{item.title} {item.publication_year || ""} {item.file_url ? <a href={item.file_url}>Open publication</a> : ""}</li>)}</ul> : <p>No digital publications are currently listed.</p>}</PageShell>; }
