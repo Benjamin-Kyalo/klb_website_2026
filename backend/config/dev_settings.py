@@ -7,8 +7,14 @@ is used.
     Local PostgreSQL example:
         $env:DATABASE_URL="postgres://postgres:Bmk@2026@127.0.0.1:5432/klb_verify"
 
-    Supabase PostgreSQL example:
-        $env:DATABASE_URL="postgresql://postgres.urdtnoaavhwafaswelst:Bmk@justaqua32011904@aws-0-eu-west-2.pooler.supabase.com:6543/postgres?sslmode=require"
+    Supabase PostgreSQL example (IPv4 pooler):
+        $env:DATABASE_URL="postgresql://postgres.<project-ref>:<url-encoded-password>@aws-1-<region>.pooler.supabase.com:5432/postgres?sslmode=require"
+
+    Supabase's direct host (db.<project-ref>.supabase.co) is IPv6-only on new
+    projects, so hosts without IPv6 get "connection timeout". Use the exact
+    "Session pooler" string from Supabase -> Connect instead. The pooler host
+    prefix (aws-0/aws-1), region and tenant user must match the project; a
+    mismatched pooler returns "tenant/user postgres.<ref> not found".
 
 Media and backups are written to backend/media and backend/backups, both of
 which are already ignored by git.

@@ -68,21 +68,30 @@ Important Render limits that affect this project:
 
 If you are using Supabase instead of Render Postgres:
 
-1. Go to your Supabase project → **Settings** → **Database**.
-2. Copy the **Connection string** (URI format), NOT the "Connection pooling" string or the REST API URL.
-3. It looks like:
+1. Go to your Supabase project -> **Connect** (or **Settings** -> **Database**) and copy the **Session pooler** connection string. Do **not** use the direct `db.[PROJECT-REF].supabase.co` host: new Supabase projects publish it as IPv6-only, so IPv4 hosts (including many CI and Render build containers) fail with `connection timeout expired`.
+2. The pooler string uses the project ref inside the username and an `aws-1-<region>` host:
+   ```text
+   postgresql://postgres.[PROJECT-REF]:[URL-ENCODED-PASSWORD]@aws-1-[REGION].pooler.supabase.com:5432/postgres?sslmode=require
    ```
-   postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres?sslmode=require
+3. URL-encode special characters in the password. For example, `@` becomes `%40`, so `Bmk@2026` becomes `Bmk%402026`.
+4. In Render, set `DATABASE_URL` to exactly this string. It must start with `postgresql://` or `postgres://`, never `https://`.
+5. Apply the schema and seed content once from your machine against the same database:
+   ```powershell
+   $env:DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[URL-ENCODED-PASSWORD]@aws-1-[REGION].pooler.supabase.com:5432/postgres?sslmode=require"
+   cd backend
+   python manage.py migrate
+   python manage.py seed_content --refresh
    ```
-4. In Render, set `DATABASE_URL` to this string.
-5. **Important:** Do NOT use the Supabase REST API URL (which starts with `https://`). The `DATABASE_URL` must start with `postgresql://` or `postgres://`.
+   After that, Render's pre-deploy command keeps migrations current on each deploy.
 
 ### Common Supabase mistakes
 
-- **Wrong URL:** Using `https://[PROJECT-REF].supabase.co` instead of the PostgreSQL connection string. This causes `ValueError: No support for 'https'`.
-- **Missing password:** The connection string contains `[YOUR-PASSWORD]` placeholder. Replace it with your actual database password.
-- **Wrong port:** Use port `5432` (direct) not `6543` (pooler) unless you need connection pooling.
-- **Missing sslmode:** Add `?sslmode=require` to the end of the connection string. Supabase requires SSL.
+- **`(ENOTFOUND) tenant/user postgres.[REF] not found`:** the pooler host is in the wrong region, uses the wrong prefix (`aws-0` vs `aws-1`), or the project was deleted/paused. Copy the exact pooler host and username from the Supabase Connect dialog. Do not guess the region.
+- **`connection timeout expired` with `db.[REF].supabase.co`:** the direct host is IPv6-only and your network/host has no IPv6 route. Use the Session pooler string instead.
+- **`password authentication failed`:** the password in the URL is wrong or was not URL-encoded (for example a raw `@` inside the password).
+- **Wrong URL:** Using `https://[PROJECT-REF].supabase.co` instead of the PostgreSQL connection string causes `ValueError: No support for 'https'`.
+- **Missing password:** Replace the `[YOUR-PASSWORD]` placeholder with the real database password.
+- **Missing sslmode:** Add `?sslmode=require`; Supabase requires SSL. Use port `5432` (Session pooler) for Django, not `6543` (transaction pooler).
 
 1. In the Render dashboard, click **New +** -> **PostgreSQL**.
 2. Use these values:
@@ -125,22 +134,28 @@ If you are using Supabase instead of Render Postgres:
 4. Build command (paste exactly):
 
    ```bash
-   cd frontend && npm ci && npm run build && cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_content
+   cd frontend && npm ci && npm run build && cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput
    ```
 
-5. Start command (paste exactly):
+5. Pre-deploy command (Settings -> **Pre-Deploy Command**). This runs against the database before the new instance goes live:
+
+   ```bash
+   cd backend && python manage.py migrate --noinput && python manage.py seed_content --refresh
+   ```
+
+6. Start command (paste exactly):
 
    ```bash
    cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
    ```
 
-6. Health check path:
+7. Health check path:
 
    ```text
    /health/
    ```
 
-7. Auto-Deploy: **Yes** (rebuilds on every push to `main`).
+8. Auto-Deploy: **Yes** (rebuilds on every push to `main`).
 
 ## 4. Environment variables
 
@@ -313,6 +328,12 @@ On the Free plan there is no disk. Uploads and backups still work during a sessi
 - The database is unreachable. Confirm `DATABASE_URL` is the **Internal** URL and that the database is in the same region.
 - Free Postgres databases pause; open the database page and confirm it is available.
 
+**Build or pre-deploy fails with `(ENOTFOUND) tenant/user postgres.[REF] not found`**
+- `DATABASE_URL` points at a Supabase pooler in the wrong region, uses the wrong `aws-0`/`aws-1` prefix, or the project was deleted or paused. Copy the exact **Session pooler** string from Supabase -> **Connect** and update the Render environment variable. `render.yaml` marks `DATABASE_URL` as `sync: false`, so a blueprint sync will not overwrite the corrected value.
+
+**Build or pre-deploy fails with `connection timeout expired` against `db.[REF].supabase.co`**
+- The Supabase direct host is IPv6-only. Use the IPv4 **Session pooler** host (`aws-1-[REGION].pooler.supabase.com:5432`) instead.
+
 **Uploaded images return 404 after a redeploy**
 - The persistent disk is not mounted, or the mount path is wrong. It must be exactly `/opt/render/project/src/backend/media`.
 - On the Free plan this is expected: there is no disk.
@@ -344,7 +365,8 @@ services:
     name: klb-website
     runtime: python
     plan: starter
-    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_content
+    buildCommand: cd frontend && npm ci && npm run build && cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: cd backend && python manage.py migrate --noinput && python manage.py seed_content --refresh
     startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120
     healthCheckPath: /health/
     envVars:
@@ -365,9 +387,7 @@ services:
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         value: https://klb-website.onrender.com
       - key: DATABASE_URL
-        fromDatabase:
-          name: klb-postgres
-          property: connectionString
+        sync: false
       - key: SEED_ADMIN_EMAIL
         value: admin@klb.co.ke
       - key: SEED_ADMIN_PASSWORD
@@ -384,4 +404,4 @@ databases:
     postgresMajorVersion: 16
 ```
 
-Render reads `render.yaml` only when you create the service from the **Blueprints** flow, not from a normal "New Web Service" form.
+Render reads `render.yaml` only when you create the service from the **Blueprints** flow, not from a normal "New Web Service" form. If the live service was created manually, blueprint changes do not touch it: update `DATABASE_URL` directly under **Environment** in the Render dashboard (paste the exact Supabase **Session pooler** URI) and redeploy.
