@@ -106,7 +106,19 @@ if _database_url.startswith("https://") or _database_url.startswith("http://"):
 DATABASES = {
     "default": dj_database_url.parse(
         _database_url,
-        conn_max_age=600,
+        # Supabase's session pooler has a small per-project client cap. Reusing
+        # connections across runserver threads and autoreload workers can hold
+        # those slots after requests finish, so release them at request end by
+        # default. Other PostgreSQL deployments keep a short reusable window.
+        conn_max_age=max(
+            0,
+            int(
+                os.getenv(
+                    "DB_CONN_MAX_AGE",
+                    "0" if "pooler.supabase.com" in _database_url.lower() else "60",
+                )
+            ),
+        ),
         conn_health_checks=True,
     )
 }
