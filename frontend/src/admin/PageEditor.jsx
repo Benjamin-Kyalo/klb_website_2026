@@ -13,6 +13,8 @@ const KIND_OPTIONS = [
   { value: "careers_list", label: "Careers list" },
   { value: "tenders_list", label: "Tenders list" },
   { value: "resources_list", label: "Resources list" },
+  { value: "statistics", label: "Statistics block" },
+  { value: "digital_partners", label: "Digital partners" },
 ];
 
 const KIND_LABELS = Object.fromEntries(KIND_OPTIONS.map((option) => [option.value, option.label]));
@@ -29,21 +31,205 @@ function slugify(value) {
     .slice(0, 120);
 }
 
-function sectionHint(kind) {
-  switch (kind) {
-    case "book_grid":
-      return "Settings keys: kicker, heading, lede, actionLabel, actionUrl, limit, tabs (true or false), mode (featured or new).";
-    case "news_list":
-      return "Settings keys: kicker, heading, lede, actionLabel, actionUrl, limit, introHtml.";
-    case "careers_list":
-      return "Settings keys: kicker, heading, lede, actionLabel, actionUrl, introHtml.";
-    case "tenders_list":
-      return "Settings keys: kicker, heading, lede, introHtml.";
-    case "resources_list":
-      return "Settings keys: kicker, heading, lede, category (leave blank for all).";
-    default:
-      return "Settings keys: sectionClass, sectionId. The HTML below is rendered as written; scripts are removed when saving.";
+function parseSectionSettings(text) {
+  try {
+    const parsed = JSON.parse(text || "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+  } catch {
+    /* handled by the caller */
   }
+  return null;
+}
+
+function cleanSettings(settings) {
+  const next = {};
+  Object.entries(settings).forEach(([key, value]) => {
+    if (value === "" || value === null || value === undefined) return;
+    next[key] = value;
+  });
+  return next;
+}
+
+const URL_PATTERN = /^(https?:\/\/|\/|mailto:|tel:)/i;
+
+function validateSectionSettings(section) {
+  if (!section.settings || typeof section.settings !== "object" || Array.isArray(section.settings)) {
+    return "Settings must be a JSON object.";
+  }
+  const settings = section.settings;
+  if (settings.limit !== undefined) {
+    if (!Number.isInteger(Number(settings.limit)) || Number(settings.limit) < 0) {
+      return "Limit must be a whole number of zero or more.";
+    }
+  }
+  if (settings.mode !== undefined && !["featured", "new"].includes(settings.mode)) {
+    return "Mode must be either featured or new.";
+  }
+  if (settings.actionUrl && !URL_PATTERN.test(String(settings.actionUrl))) {
+    return "Action URL must start with /, http://, https://, mailto: or tel:.";
+  }
+  if (settings.tabs !== undefined && typeof settings.tabs !== "boolean") {
+    return "Tabs must be either true or false.";
+  }
+  return "";
+}
+
+function SettingsTextField({ id, label, value, onChange, hint, textarea = false, rows = 3, type = "text", min }) {
+  return (
+    <Field label={label} htmlFor={id} hint={hint}>
+      {textarea ? (
+        <textarea id={id} rows={rows} value={value || ""} onChange={(event) => onChange(event.target.value)} />
+      ) : (
+        <input
+          id={id}
+          type={type}
+          min={min}
+          value={value ?? ""}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </Field>
+  );
+}
+
+function StructuredSectionSettings({ section, onChange, canEditLayout }) {
+  const settings = parseSectionSettings(section.settingsText);
+  const [advanced, setAdvanced] = useState(false);
+  const idBase = `section-settings-${section.key}`;
+
+  if (!settings) {
+    return (
+      <Field
+        label="Settings (JSON)"
+        htmlFor={`${idBase}-json`}
+        hint="This section has invalid JSON. Correct it here or switch to the structured controls after fixing the syntax."
+        error="Settings must be a valid JSON object."
+      >
+        <textarea
+          id={`${idBase}-json`}
+          className="mono"
+          rows={6}
+          value={section.settingsText}
+          onChange={(event) => onChange(event.target.value)}
+          spellCheck="false"
+        />
+      </Field>
+    );
+  }
+
+  function update(key, value) {
+    onChange(JSON.stringify(cleanSettings({ ...settings, [key]: value }), null, 2));
+  }
+
+  const common = (
+    <>
+      <SettingsTextField id={`${idBase}-kicker`} label="Kicker" value={settings.kicker} onChange={(v) => update("kicker", v)} hint="Small label above the heading." />
+      <SettingsTextField id={`${idBase}-heading`} label="Heading" value={settings.heading} onChange={(v) => update("heading", v)} />
+      <SettingsTextField id={`${idBase}-lede`} label="Introduction" value={settings.lede} onChange={(v) => update("lede", v)} textarea rows={3} />
+    </>
+  );
+
+  const action = (
+    <>
+      <SettingsTextField id={`${idBase}-action-label`} label="Action label" value={settings.actionLabel} onChange={(v) => update("actionLabel", v)} hint="Leave blank to hide the action link." />
+      <SettingsTextField id={`${idBase}-action-url`} label="Action URL" value={settings.actionUrl} onChange={(v) => update("actionUrl", v)} hint="Start with / for a page on this site." />
+    </>
+  );
+
+  const copyKinds = ["book_grid", "news_list", "careers_list", "tenders_list", "resources_list", "digital_partners"];
+  const actionKinds = ["book_grid", "news_list", "careers_list", "tenders_list", "resources_list"];
+
+  return (
+    <div className="section-settings">
+      {copyKinds.includes(section.kind) ? <div className="field-row">{common}</div> : null}
+
+      {actionKinds.includes(section.kind) ? <div className="field-row">{action}</div> : null}
+
+      {!copyKinds.includes(section.kind) ? (
+        <p className="muted-meta">
+          {section.kind === "html"
+            ? "Edit the rich text above. Use the layout options for an anchor ID."
+            : "This block reads its content from live site data and settings."}
+        </p>
+      ) : null}
+
+      {section.kind === "book_grid" && canEditLayout ? (
+        <div className="field-row">
+          <SettingsTextField id={`${idBase}-limit`} label="Maximum titles" type="number" min="0" value={settings.limit ?? 16} onChange={(v) => update("limit", v === "" ? "" : Number(v))} />
+          <Field label="Mode" htmlFor={`${idBase}-mode`} hint="Featured titles or the newest arrivals.">
+            <select id={`${idBase}-mode`} value={settings.mode || "featured"} onChange={(event) => update("mode", event.target.value)}>
+              <option value="featured">Featured</option>
+              <option value="new">New arrivals</option>
+            </select>
+          </Field>
+          <Field label="Show collection tabs" htmlFor={`${idBase}-tabs`} hint="Adds tabs for featured, CBE, secondary and readers titles.">
+            <label className="check-inline">
+              <input
+                id={`${idBase}-tabs`}
+                type="checkbox"
+                checked={settings.tabs !== false}
+                onChange={(event) => update("tabs", event.target.checked)}
+              />
+              <span>Show tabs</span>
+            </label>
+          </Field>
+        </div>
+      ) : null}
+
+      {section.kind === "news_list" && canEditLayout ? (
+        <div className="field-row">
+          <SettingsTextField id={`${idBase}-limit`} label="Maximum articles" type="number" min="0" value={settings.limit ?? ""} onChange={(v) => update("limit", v === "" ? "" : Number(v))} hint="Leave blank to use the section default." />
+        </div>
+      ) : null}
+
+      {["news_list", "careers_list", "tenders_list"].includes(section.kind) ? (
+        <Field label="Intro HTML" htmlFor={`${idBase}-intro`} hint="Optional introductory copy. Unsafe markup is removed on save.">
+          <textarea id={`${idBase}-intro`} rows={3} value={settings.introHtml || ""} onChange={(event) => update("introHtml", event.target.value)} />
+        </Field>
+      ) : null}
+
+      {section.kind === "resources_list" ? (
+        <div className="field-row">
+          <SettingsTextField id={`${idBase}-category`} label="Category" value={settings.category} onChange={(v) => update("category", v)} hint="Leave blank to show every resource, or use a category such as price-lists." />
+        </div>
+      ) : null}
+
+      {canEditLayout ? (
+        <details className="settings-layout">
+          <summary>Layout options</summary>
+          <div className="field-row">
+            <SettingsTextField id={`${idBase}-class`} label="Section classes" value={settings.sectionClass} onChange={(v) => update("sectionClass", v)} hint="For example: section section--paper-2" />
+            <SettingsTextField id={`${idBase}-anchor`} label="Anchor ID" value={settings.sectionId} onChange={(v) => update("sectionId", v)} hint="Used for in-page links, for example price-lists." />
+          </div>
+        </details>
+      ) : null}
+
+      {canEditLayout ? (
+        <>
+          <button className="btn btn--secondary btn--sm" type="button" onClick={() => setAdvanced(!advanced)}>
+            {advanced ? "Hide advanced JSON" : "Advanced JSON"}
+          </button>
+          {advanced ? (
+            <Field
+              label="Settings (JSON)"
+              htmlFor={`${idBase}-json`}
+              hint="Advanced: the full settings object. Unknown keys are preserved."
+              error={parseSectionSettings(section.settingsText) ? "" : "Settings must be a valid JSON object."}
+            >
+              <textarea
+                id={`${idBase}-json`}
+                className="mono"
+                rows={8}
+                value={section.settingsText}
+                onChange={(event) => onChange(event.target.value)}
+                spellCheck="false"
+              />
+            </Field>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
 }
 
 export default function PageEditor() {
@@ -184,6 +370,14 @@ export default function PageEditor() {
     } catch {
       setError("One of the section settings contains invalid JSON. Check the brackets, quotes and commas.");
       return;
+    }
+
+    for (const section of parsedSections) {
+      const message = validateSectionSettings(section);
+      if (message) {
+        setError(`${section.label}: ${message}`);
+        return;
+      }
     }
 
     const payload = {
@@ -477,22 +671,11 @@ export default function PageEditor() {
                       </div>
                     )}
 
-                    {isSuperAdministrator ? (
-                      <Field
-                        label="Settings (JSON)"
-                        htmlFor={`section-settings-${section.key}`}
-                        hint={sectionHint(section.kind)}
-                      >
-                        <textarea
-                          id={`section-settings-${section.key}`}
-                          className="mono"
-                          rows={6}
-                          value={section.settingsText}
-                          onChange={(event) => updateSection(section.key, { settingsText: event.target.value })}
-                          spellCheck="false"
-                        />
-                      </Field>
-                    ) : null}
+                    <StructuredSectionSettings
+                      section={section}
+                      onChange={(settingsText) => updateSection(section.key, { settingsText })}
+                      canEditLayout={isSuperAdministrator}
+                    />
                   </div>
                 </div>
               ))

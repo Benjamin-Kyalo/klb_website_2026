@@ -75,12 +75,19 @@ export default function NewsletterForm() {
         type="button"
         className="newsletter-unsubscribe-toggle"
         onClick={() => setShowUnsubscribe(!showUnsubscribe)}
-        style={{ background: "none", border: "none", color: "var(--blue, #0875b9)", cursor: "pointer", fontSize: "0.75rem", textDecoration: "underline", padding: 0, marginTop: "0.5rem" }}
+        aria-expanded={showUnsubscribe}
+        aria-controls="newsletterUnsubscribe"
       >
         {showUnsubscribe ? "Cancel" : "Unsubscribe"}
       </button>
       {showUnsubscribe ? (
-        <form className="newsletter-form" onSubmit={handleUnsubscribe} noValidate style={{ marginTop: "0.5rem" }}>
+        <form
+          className="newsletter-form"
+          id="newsletterUnsubscribe"
+          onSubmit={handleUnsubscribe}
+          noValidate
+          style={{ marginTop: "0.5rem" }}
+        >
           <label className="sr-only" htmlFor="unsubEmail">Email address</label>
           <input
             id="unsubEmail"

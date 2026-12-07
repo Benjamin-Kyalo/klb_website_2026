@@ -717,7 +717,8 @@ p {
 
 .nav-panel a {
   display: block;
-  padding: 0.42rem 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.6rem 0.5rem;
   border-radius: var(--radius-xs);
   font-size: 0.82rem;
   font-weight: 550;
@@ -845,8 +846,10 @@ p {
 }
 
 .mobile-sub a {
-  display: block;
-  padding: 0.55rem 0.75rem;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
   border-left: 2px solid var(--line);
   color: var(--muted);
   font-size: 0.92rem;
@@ -868,9 +871,16 @@ p {
 .mobile-contact {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem 1.2rem;
+  gap: 0.2rem 1.2rem;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.mobile-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
 }
 
 /* Search dialog */
@@ -2258,6 +2268,25 @@ p {
   font-size: 0.62rem;
 }
 
+.newsletter-unsubscribe-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted-on-ink);
+  cursor: pointer;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.newsletter-unsubscribe-toggle:hover {
+  color: var(--yellow);
+}
+
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -2531,7 +2560,8 @@ p {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  padding: 0;
+  padding: 0.5rem 0;
+  min-height: 2.25rem;
 }
 
 .filter-group {
@@ -2543,6 +2573,7 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 2.5rem;
   cursor: pointer;
   list-style: none;
   font-size: 0.7rem;
@@ -2575,6 +2606,7 @@ p {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  min-height: 2.25rem;
   color: var(--muted);
   font-size: 0.76rem;
   cursor: pointer;
@@ -2638,6 +2670,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 2.25rem;
   padding: 0.32rem 0.55rem 0.32rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -2814,6 +2847,14 @@ a.filter-chip:hover {
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 1.2rem;
+}
+
+.book-detail__cta-note {
+  max-width: 58ch;
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
 .share-actions {

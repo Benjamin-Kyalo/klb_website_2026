@@ -497,8 +497,8 @@ export default function Header() {
             <div className="search-results" aria-live="polite">
               {query.trim().length < 2 && !hasFilters ? (
                 <p className="search-hint">
-                  Start typing to search more than 1,000 KLB titles, or pick a filter and press <kbd>Enter</kbd> for
-                  the full catalogue.
+                  Search the catalogue by title, subject or level, or choose a filter to browse. Press{" "}
+                  <kbd>Enter</kbd> for the full catalogue.
                 </p>
               ) : searching ? (
                 <p className="search-hint">Searching the catalogue…</p>

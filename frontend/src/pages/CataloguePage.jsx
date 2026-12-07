@@ -36,6 +36,8 @@ export default function CataloguePage() {
       collection: searchParams.get("collection") || "",
       level: searchParams.get("level") || "",
       subject: searchParams.get("subject") || "",
+      category: searchParams.get("category") || "",
+      language: searchParams.get("language") || "",
       sort: searchParams.get("sort") || "",
     }),
     [searchParams]
@@ -48,7 +50,7 @@ export default function CataloguePage() {
   useEffect(() => {
     getCatalogueFilters()
       .then(setFilters)
-      .catch(() => setFilters({ collections: [], levels: [], subjects: [] }));
+      .catch(() => setFilters({ collections: [], levels: [], subjects: [], categories: [], languages: [] }));
   }, []);
 
   useEffect(() => {
@@ -65,6 +67,8 @@ export default function CataloguePage() {
     if (query.collection) params.collection = query.collection;
     if (query.level) params.level = query.level;
     if (query.subject) params.subject = query.subject;
+    if (query.category) params.category = query.category;
+    if (query.language) params.language = query.language;
     if (query.sort) params.ordering = query.sort;
 
     getBooks(params)
@@ -122,9 +126,11 @@ export default function CataloguePage() {
   }
 
   const activeFilters = [
-    query.collection && ["collection", COLLECTION_LABELS[query.collection] || query.collection],
-    query.level && ["level", query.level],
-    query.subject && ["subject", query.subject],
+    query.collection && ["collection", `Collection: ${COLLECTION_LABELS[query.collection] || query.collection}`],
+    query.level && ["level", `Level: ${query.level}`],
+    query.subject && ["subject", `Subject: ${query.subject}`],
+    query.category && ["category", `Category: ${query.category}`],
+    query.language && ["language", `Language: ${query.language}`],
     query.q && ["q", `“${query.q}”`],
   ].filter(Boolean);
 
@@ -145,7 +151,7 @@ export default function CataloguePage() {
     <>
       <Seo
         title="Books & catalogue | Kenya Literature Bureau PLC"
-        description="Search the KLB catalogue of CBE, secondary, revision and readers titles. Filter by collection, level and subject, and view prices and buying options."
+        description="Search the KLB catalogue of CBE, secondary, revision and readers titles. Filter by collection, level, subject, category or language, and view prices and buying options."
         path="/books/"
         jsonLd={jsonLd}
       />
@@ -234,10 +240,25 @@ export default function CataloguePage() {
             onChange={updateParam}
           />
           <FilterGroup
+            title="Category"
+            field="category"
+            values={filters?.categories}
+            selected={query.category}
+            onChange={updateParam}
+          />
+          <FilterGroup
             title="Subject"
             field="subject"
             values={filters?.subjects}
             selected={query.subject}
+            onChange={updateParam}
+            collapsed
+          />
+          <FilterGroup
+            title="Language"
+            field="language"
+            values={filters?.languages}
+            selected={query.language}
             onChange={updateParam}
             collapsed
           />
@@ -348,7 +369,7 @@ export default function CataloguePage() {
             <p>
               Titles, covers and prices are drawn from KLB&apos;s public ebookstore. Prices shown are e-book prices
               where listed and may differ from print prices. ISBNs and publication dates are not published on the
-              ebookstore, so they are marked “available on request”. Confirm edition, availability and price with{" "}
+              ebookstore, so they appear only when KLB has supplied them. Confirm edition, availability and price with{" "}
               <a href={`mailto:${settings.customer_email}`}>{settings.customer_email}</a> before ordering.
             </p>
           </div>
@@ -361,7 +382,9 @@ export default function CataloguePage() {
 const ALL_LABELS = {
   Collection: "All collections",
   Level: "All levels",
+  Category: "All categories",
   Subject: "All subjects",
+  Language: "All languages",
 };
 
 function FilterGroup({ title, field, values, selected, labels = {}, onChange, collapsed = false }) {

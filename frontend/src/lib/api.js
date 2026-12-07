@@ -147,6 +147,8 @@ export const getSite = () => api("/site/");
 export const getPage = (slug) => api(`/pages/${encodeURIComponent(slug)}/`);
 export const getBooks = (params) => api(`/books/${buildQuery(params)}`);
 export const getBook = (slug) => api(`/books/${encodeURIComponent(slug)}/`);
+export const getRelatedBooks = (slug, limit = 4) =>
+  api(`/books/${encodeURIComponent(slug)}/related/${buildQuery({ limit })}`);
 export const getCatalogueFilters = () => api("/catalogue/filters/");
 export const getNews = (params = {}) => api(`/news/${buildQuery(params)}`);
 export const getNewsItem = (slug) => api(`/news/${encodeURIComponent(slug)}/`);

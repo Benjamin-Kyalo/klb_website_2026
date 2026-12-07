@@ -53,7 +53,7 @@ NAVIGATION = [
         "label": "Books",
         "href": "/books/",
         "panel": {
-            "intro": "More than 1,000 titles for every stage of learning — from Grade 1 to tertiary, plus readers and literature.",
+            "intro": "Titles for every stage of learning — from Grade 1 to tertiary, plus readers and literature.",
             "columns": [
                 {
                     "title": "Curriculum",
@@ -343,10 +343,10 @@ class Command(BaseCommand):
             "navigation": NAVIGATION,
             "footer_columns": FOOTER_COLUMNS,
             "statistics": [
-                {"value": "1947", "label": "Established as the East African Literature Bureau", "animate": True},
-                {"value": "1000", "suffix": "+", "label": "Titles published across every level", "animate": True},
-                {"value": "250", "suffix": "+", "label": "E-books available worldwide", "animate": True},
-                {"value": "300", "suffix": "+", "label": "Employees countrywide", "animate": True},
+                {"value": "1947", "label": "Established as the East African Literature Bureau", "animate": False},
+                {"value": "Print", "label": "Curriculum and general publishing"},
+                {"value": "Digital", "label": "E-books through KLB and partners"},
+                {"value": "Nairobi", "label": "Head office and printing press"},
             ],
         }
         obj, created = SiteSetting.objects.get_or_create(pk=1, defaults=defaults)

@@ -5,6 +5,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from django.conf import settings
+from django.db import DatabaseError
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.utils import timezone
 
@@ -64,13 +65,60 @@ def health(request):
         return JsonResponse({"status": "error", "detail": str(exc)}, status=503)
 
 
+def _spa_path_exists(path):
+    """Return True when the SPA has a public route for this URL path.
+
+    The client-side router renders a not-found page for unknown paths, but the
+    HTTP response must also carry a 404 status so search engines do not treat
+    soft-404 pages as real content. Only published CMS pages, books and news
+    articles are considered valid; the dashboard and catalogue index are
+    always valid client routes.
+    """
+    from apps.catalogue.models import Book
+    from apps.content.models import News, Page
+
+    segments = [segment for segment in path.strip("/").split("/") if segment]
+    if not segments:
+        return True
+
+    first = segments[0]
+    if first == "admin":
+        return True
+    try:
+        if first == "books":
+            if len(segments) == 1:
+                return True
+            if len(segments) == 2:
+                return Book.objects.filter(is_published=True, slug=segments[1]).exists()
+            return False
+        if first == "news" and len(segments) == 2:
+            return News.objects.filter(status=News.Status.PUBLISHED, slug=segments[1]).exists()
+        if len(segments) == 1:
+            return Page.objects.filter(status=Page.Status.PUBLISHED, slug=segments[0]).exists()
+    except DatabaseError:
+        # A database outage already degrades the API. Serving the shell keeps
+        # static pages and the branded error state reachable instead of a 500.
+        return True
+    return False
+
+
 def serve_spa(request, path=""):
-    """Serve the built React app, or a helpful message when it is not built."""
+    """Serve the built React app, or a helpful message when it is not built.
+
+    Unknown public routes still receive the SPA shell so the client can render
+    the branded not-found page, but the response status is 404. Missing assets
+    and unknown API/media paths never fall back to HTML.
+    """
     dist = Path(settings.FRONTEND_DIST)
+    normalized = path.strip("/")
+    first_segment = normalized.split("/", 1)[0]
+
+    if first_segment in {"api", "media"}:
+        raise Http404("Not found")
 
     # Serve real files from the build output (hashed JS/CSS and public assets).
-    if path:
-        candidate = (dist / path).resolve()
+    if normalized:
+        candidate = (dist / normalized).resolve()
         try:
             candidate.relative_to(dist.resolve())
         except ValueError:
@@ -79,9 +127,14 @@ def serve_spa(request, path=""):
             content_type, _ = mimetypes.guess_type(str(candidate))
             return FileResponse(open(candidate, "rb"), content_type=content_type or "application/octet-stream")
 
+        # A missing file with an extension is an asset request, not an app route.
+        if Path(normalized).suffix:
+            raise Http404("Not found")
+
     index = dist / "index.html"
     if index.exists():
-        return FileResponse(open(index, "rb"), content_type="text/html")
+        status = 200 if _spa_path_exists(normalized) else 404
+        return FileResponse(open(index, "rb"), content_type="text/html", status=status)
 
     return HttpResponse(
         "<!doctype html><html><head><title>KLB website</title></head><body "

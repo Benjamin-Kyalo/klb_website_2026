@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getBook, getBooks } from "../lib/api.js";
+import { getBook, getRelatedBooks } from "../lib/api.js";
 import { COLLECTION_LABELS, absoluteUrl, money, safeImagePath } from "../lib/format.js";
 import Seo, { SITE_URL } from "../lib/seo.js";
 import { useSite } from "../context/SiteContext.jsx";
@@ -28,15 +28,13 @@ export default function BookDetailPage() {
       .then(async (data) => {
         if (cancelled) return;
         setBook(data);
-        if (data.collection) {
-          try {
-            const list = await getBooks({ collection: data.collection, page_size: 5 });
-            if (!cancelled) {
-              setRelated((list.results || []).filter((item) => item.slug !== data.slug).slice(0, 4));
-            }
-          } catch {
-            /* related titles are optional */
+        try {
+          const list = await getRelatedBooks(data.slug, 4);
+          if (!cancelled) {
+            setRelated((list || []).filter((item) => item.slug !== data.slug).slice(0, 4));
           }
+        } catch {
+          /* related titles are optional */
         }
       })
       .catch((err) => {
@@ -79,7 +77,13 @@ export default function BookDetailPage() {
   }
 
   const collectionLabel = COLLECTION_LABELS[book.collection] || book.collection;
-  const description = `${book.title} — ${book.subject || collectionLabel} for ${book.level || "learners"}, published by Kenya Literature Bureau PLC. View details, price and buying options.`;
+  const contextLabel =
+    [collectionLabel, book.level].filter(Boolean).join(" · ") ||
+    book.category ||
+    "KLB catalogue";
+  const description = `${book.title} — ${book.subject || collectionLabel || book.category || "KLB title"} for ${
+    book.level || "learners"
+  }, published by Kenya Literature Bureau PLC. View details, price and buying options.`;
   const coverImage = book.cover_url ? safeImagePath(book.cover_url) : "";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -117,8 +121,12 @@ export default function BookDetailPage() {
           <Link to="/">Home</Link>
           <span aria-hidden="true">/</span>
           <Link to="/books/">Books</Link>
-          <span aria-hidden="true">/</span>
-          <Link to={`/books/?collection=${encodeURIComponent(book.collection)}`}>{collectionLabel}</Link>
+          {book.collection ? (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link to={`/books/?collection=${encodeURIComponent(book.collection)}`}>{collectionLabel}</Link>
+            </>
+          ) : null}
           <span aria-hidden="true">/</span>
           <span aria-current="page">{book.title}</span>
         </nav>
@@ -137,11 +145,13 @@ export default function BookDetailPage() {
             <p className="book-detail__cover-note">Cover image from the KLB ebookstore. Actual edition may differ.</p>
           </div>
           <div>
-            <p className="book-detail__eyebrow">
-              {book.collection} · {book.level}
-            </p>
+            <p className="book-detail__eyebrow">{contextLabel}</p>
             <h1>{book.title}</h1>
-            <p className="book-detail__sub">{book.subject} · Published by Kenya Literature Bureau PLC</p>
+            <p className="book-detail__sub">
+              {[book.subject, book.language && `${book.language} edition`, "Published by Kenya Literature Bureau PLC"]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
 
             <div className="book-detail__price">
               {book.price ? (
@@ -163,12 +173,18 @@ export default function BookDetailPage() {
                 href={book.store_url || settings.ebookstore || "https://klbbooks.com/"}
                 rel="noopener"
               >
-                Buy the e-book ↗
+                {book.store_url ? "Buy this e-book" : "Visit the KLB eBookstore"} ↗
               </a>
               <Link className="btn btn--secondary btn--lg" to={`/contact/?type=order&book=${book.slug}`}>
                 Enquire about a print copy
               </Link>
             </div>
+            {!book.store_url ? (
+              <p className="book-detail__cta-note">
+                This title does not have its own store link in our catalogue. The button opens the general KLB
+                ebookstore, where you can search for the title; confirm e-book availability with customer service.
+              </p>
+            ) : null}
 
             <ShareActions title={book.title} path={`/books/${book.slug}/`} label={`Share ${book.title}`} />
 
@@ -177,34 +193,36 @@ export default function BookDetailPage() {
                 <dt>Publisher</dt>
                 <dd>Kenya Literature Bureau PLC</dd>
               </div>
-              <div>
-                <dt>Collection</dt>
-                <dd>{collectionLabel}</dd>
-              </div>
-              <div>
-                <dt>Level</dt>
-                <dd>{book.level || "—"}</dd>
-              </div>
-              <div>
-                <dt>Subject</dt>
-                <dd>{book.subject || "—"}</dd>
-              </div>
-              <div>
-                <dt>Language</dt>
-                <dd>{book.language || "—"}</dd>
-              </div>
-              <div>
-                <dt>ISBN</dt>
-                <dd>{book.isbn || "Available on request"}</dd>
-              </div>
-              <div>
-                <dt>Publication date</dt>
-                <dd>Available on request</dd>
-              </div>
-              <div>
-                <dt>Format</dt>
-                <dd>Print; e-book where available</dd>
-              </div>
+              {book.collection ? (
+                <div>
+                  <dt>Collection</dt>
+                  <dd>{collectionLabel}</dd>
+                </div>
+              ) : null}
+              {book.level ? (
+                <div>
+                  <dt>Level</dt>
+                  <dd>{book.level}</dd>
+                </div>
+              ) : null}
+              {book.subject ? (
+                <div>
+                  <dt>Subject</dt>
+                  <dd>{book.subject}</dd>
+                </div>
+              ) : null}
+              {book.language ? (
+                <div>
+                  <dt>Language</dt>
+                  <dd>{book.language}</dd>
+                </div>
+              ) : null}
+              {book.isbn ? (
+                <div>
+                  <dt>ISBN</dt>
+                  <dd>{book.isbn}</dd>
+                </div>
+              ) : null}
             </dl>
 
             <div className="book-description">
@@ -239,11 +257,12 @@ export default function BookDetailPage() {
             <div className="section-head reveal is-visible">
               <div className="section-head__text">
                 <p className="kicker">Related titles</p>
-                <h2>More from this collection.</h2>
+                <h2>More titles to explore.</h2>
+                <p className="muted-meta">Related by subject, level, category or collection.</p>
               </div>
               <div className="section-head__action">
-                <Link className="link-arrow" to={`/books/?collection=${encodeURIComponent(book.collection)}`}>
-                  See all {collectionLabel} <Arrow />
+                <Link className="link-arrow" to="/books/">
+                  Browse the catalogue <Arrow />
                 </Link>
               </div>
             </div>

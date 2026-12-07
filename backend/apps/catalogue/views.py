@@ -1,6 +1,7 @@
 from django.contrib.postgres.search import SearchQuery, SearchRank
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from rest_framework import filters, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -80,6 +81,52 @@ class BookViewSet(viewsets.ReadOnlyModelViewSet):
                     )
 
         return qs
+
+    @action(detail=True, methods=["get"], url_path="related")
+    def related(self, request, slug=None):
+        """Return titles related by subject, level, category, then collection.
+
+        The weighting keeps closer matches first without presenting the result
+        as a personalised recommendation. Every title must share at least one
+        verified attribute with the current book.
+        """
+        book = self.get_object()
+        try:
+            limit = min(max(int(request.query_params.get("limit", 4)), 1), 8)
+        except (TypeError, ValueError):
+            limit = 4
+
+        relevance = None
+
+        def add(condition, weight):
+            nonlocal relevance
+            expression = Case(
+                When(condition, then=Value(weight)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+            relevance = expression if relevance is None else relevance + expression
+
+        if book.subject:
+            add(Q(subject__iexact=book.subject), 8)
+        if book.level:
+            add(Q(level__iexact=book.level), 4)
+        if book.category:
+            add(Q(category__iexact=book.category), 2)
+        if book.collection:
+            add(Q(collection__iexact=book.collection), 1)
+
+        if relevance is None:
+            return Response([])
+
+        related = (
+            Book.objects.filter(is_published=True)
+            .exclude(pk=book.pk)
+            .annotate(relevance=relevance)
+            .filter(relevance__gt=0)
+            .order_by("-relevance", "-featured", "sort_order", "title")[:limit]
+        )
+        return Response(self.get_serializer(related, many=True).data)
 
 
 class CatalogueFiltersView(APIView):

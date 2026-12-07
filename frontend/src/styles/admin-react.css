@@ -1204,3 +1204,48 @@ body.admin-body .field textarea:focus-visible {
   }
   body.admin-body .btn:hover { transform: none; }
 }
+
+/* ---------- Structured page-section settings ---------- */
+.section-settings {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.section-settings .field-row {
+  margin: 0;
+}
+
+.check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.check-inline input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink, #062f4e);
+}
+
+.settings-layout {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line, #d8e0e6);
+}
+
+.settings-layout > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--blue-deep, #0b5e8a);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.settings-layout > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

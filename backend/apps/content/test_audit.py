@@ -418,9 +418,17 @@ class PublicContentAuditTests(AuditFixtures):
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.json()["status"], "ok")
 
-        spa = self.anon.get("/some-client-side-route/")
+        spa = self.anon.get("/audit-page/")
         self.assertEqual(spa.status_code, 200)
         self.assertIn("text/html", spa["Content-Type"])
+        self.assertIn(b'id="root"', b"".join(spa.streaming_content))
+        spa.close()
+
+        unknown = self.anon.get("/some-client-side-route/")
+        self.assertEqual(unknown.status_code, 404)
+        self.assertIn("text/html", unknown["Content-Type"])
+        self.assertIn(b'id="root"', b"".join(unknown.streaming_content))
+        unknown.close()
 
     def test_media_serving_blocks_traversal(self):
         target = Path(settings.MEDIA_ROOT) / "uploads"
