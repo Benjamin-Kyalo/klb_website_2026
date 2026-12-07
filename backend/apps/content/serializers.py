@@ -2,6 +2,7 @@ import re
 
 from django.utils.text import slugify
 from rest_framework import serializers
+from apps.catalogue.models import Book
 
 from .models import BackupRecord, Career, DigitalPartner, DropdownOption, News, Page, Resource, Section, SiteSetting, TeamPhoto, Tender, WebsiteTheme
 
@@ -208,9 +209,14 @@ class TenderSerializer(serializers.ModelSerializer):
 
 
 class ResourceSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source="book.title", read_only=True, default="")
+    book_slug = serializers.SlugRelatedField(
+        source="book", slug_field="slug", queryset=Book.objects.all(), required=False, allow_null=True
+    )
+
     class Meta:
         model = Resource
-        fields = ["id", "title", "category", "description", "file_url", "external", "sort_order"]
+        fields = ["id", "title", "category", "description", "file_url", "external", "sort_order", "book_slug", "book_title", "is_teaching_material", "is_published"]
 
     def validate_file_url(self, value):
         return validate_document_link(value)

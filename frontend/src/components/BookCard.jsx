@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { money, safeImagePath } from "../lib/format.js";
+import { useState } from "react";
+import { readReadingList, toggleReadingList } from "../lib/readingList.js";
 
 export default function BookCard({ book, eager = false, badge = "", hideFeatured = false }) {
+  const [saved, setSaved] = useState(() => readReadingList().some((item) => item.slug === book.slug));
   const label = badge || (book.new_arrival ? "New" : book.featured && !hideFeatured ? "Featured" : "");
   const priceDisplay = book.price ? money(book.price, book.currency) : "Enquire";
   const priceNote = book.price ? "E-book price where listed · print prices vary" : "Price on request";
@@ -36,6 +39,9 @@ export default function BookCard({ book, eager = false, badge = "", hideFeatured
           </div>
         </div>
       </Link>
+      <button className="btn btn--secondary" type="button" aria-pressed={saved} onClick={() => setSaved(toggleReadingList(book).some((item) => item.slug === book.slug))}>
+        {saved ? "Remove from reading list" : "Save to reading list"}
+      </button>
     </article>
   );
 }

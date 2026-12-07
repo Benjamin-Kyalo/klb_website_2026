@@ -13,6 +13,15 @@ from .models import Enquiry, Subscriber
 from .serializers import PublicEnquirySerializer, SubscriberSerializer
 
 
+class PublicEnquiryStatusView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, token):
+        from django.shortcuts import get_object_or_404
+        enquiry = get_object_or_404(Enquiry, tracking_token=token)
+        return Response({"subject": enquiry.subject, "status": enquiry.status, "updated_at": enquiry.updated_at})
+
+
 def _inquiry_recipient():
     try:
         setting = SiteSetting.load()

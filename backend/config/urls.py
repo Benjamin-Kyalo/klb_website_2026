@@ -58,7 +58,14 @@ from apps.content.views import (
     SiteView,
     TendersView,
 )
-from apps.enquiries.views import NewsletterView, PublicEnquiryView, TestInquiryEmailView, UnsubscribeView
+from apps.enquiries.views import NewsletterView, PublicEnquiryView, PublicEnquiryStatusView, TestInquiryEmailView, UnsubscribeView
+from apps.engagement.views import (
+    AdminAvailabilityAlertViewSet, AdminBookReviewViewSet, AdminDigitalPublicationViewSet,
+    AdminEventRegistrationViewSet, AdminEventViewSet, AdminPublicRequestViewSet,
+    BookAvailabilityAlertView, DigitalPublicationListView, EventSignupView,
+    PublicBookReviewsView, PublicEventListView, PublicFeatureFlagsView,
+    PublicRequestStatusView, PublicRequestsView,
+)
 from apps.content.uploads import MediaUploadView
 
 from .views import health, robots_txt, serve_spa, sitemap_xml
@@ -85,6 +92,12 @@ admin_router.register("subscribers", AdminSubscriberViewSet, basename="admin-sub
 admin_router.register("users", AdminUserViewSet, basename="admin-user")
 admin_router.register("activity", ActivityLogViewSet, basename="admin-activity")
 admin_router.register("options", AdminDropdownOptionViewSet, basename="admin-option")
+admin_router.register("digital-publications", AdminDigitalPublicationViewSet, basename="admin-digital-publication")
+admin_router.register("events", AdminEventViewSet, basename="admin-event")
+admin_router.register("event-registrations", AdminEventRegistrationViewSet, basename="admin-event-registration")
+admin_router.register("book-reviews", AdminBookReviewViewSet, basename="admin-book-review")
+admin_router.register("availability-alerts", AdminAvailabilityAlertViewSet, basename="admin-availability-alert")
+admin_router.register("public-requests", AdminPublicRequestViewSet, basename="admin-public-request")
 
 urlpatterns = [
     # Auth
@@ -101,6 +114,15 @@ urlpatterns = [
     path("api/careers/", CareersView.as_view(), name="careers"),
     path("api/tenders/", TendersView.as_view(), name="tenders"),
     path("api/resources/", ResourcesView.as_view(), name="resources"),
+    path("api/features/", PublicFeatureFlagsView.as_view(), name="public-feature-flags"),
+    path("api/digital-library/", DigitalPublicationListView.as_view(), name="digital-library"),
+    path("api/events/", PublicEventListView.as_view(), name="public-events"),
+    path("api/events/<int:event_id>/register/", EventSignupView.as_view(), name="event-signup"),
+    path("api/books/<slug:slug>/reviews/", PublicBookReviewsView.as_view(), name="book-reviews"),
+    path("api/books/<slug:slug>/availability-alert/", BookAvailabilityAlertView.as_view(), name="book-availability-alert"),
+    path("api/public-requests/", PublicRequestsView.as_view(), name="public-requests"),
+    path("api/public-requests/status/<uuid:token>/", PublicRequestStatusView.as_view(), name="public-request-status"),
+    path("api/enquiries/status/<uuid:token>/", PublicEnquiryStatusView.as_view(), name="enquiry-status"),
     path("api/digital-partners/", DigitalPartnersView.as_view(), name="digital-partners"),
     path("api/themes/active/", ActiveThemeView.as_view(), name="active-theme"),
 

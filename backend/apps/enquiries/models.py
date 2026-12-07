@@ -1,4 +1,5 @@
 from django.db import models
+import uuid
 
 
 class Enquiry(models.Model):
@@ -31,6 +32,8 @@ class Enquiry(models.Model):
     enquiry_type = models.CharField(max_length=30, choices=Type.choices, default=Type.GENERAL)
     subject = models.CharField(max_length=200)
     message = models.TextField()
+    book_requests = models.JSONField(default=list, blank=True)
+    tracking_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     internal_note = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

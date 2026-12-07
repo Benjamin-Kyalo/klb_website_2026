@@ -13,6 +13,7 @@ class BookSerializer(serializers.ModelSerializer):
             "id", "slug", "title", "category", "categories", "collection", "level",
             "language", "subject", "price", "price_display", "currency", "isbn",
             "publisher", "cover", "cover_upload", "cover_url", "description",
+            "preview_excerpt", "availability_status",
             "store_url", "source_url", "featured", "new_arrival", "is_published",
             "sort_order", "created_at", "updated_at",
         ]

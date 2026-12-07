@@ -16,6 +16,7 @@ const TITLES = [
   ["/admin/tenders", "Tenders"],
   ["/admin/resources", "Resources"],
   ["/admin/enquiries", "Enquiries"],
+  ["/admin/public-features", "Public features"],
   ["/admin/subscribers", "Newsletter"],
   ["/admin/settings", "Site settings"],
   ["/admin/users", "Users and permissions"],
@@ -76,6 +77,7 @@ export default function AdminLayout({ children }) {
   const audienceNav = [
     { to: "/admin/enquiries", label: "Contact enquiries", module: "enquiries", icon: "inbox" },
     { to: "/admin/subscribers", label: "Newsletter subscribers", module: "subscribers", icon: "mail" },
+    { to: "/admin/public-features", label: "Public features", module: "engagement", icon: "globe" },
   ].filter((item) => can(item.module, "view"));
 
   const systemNav = [

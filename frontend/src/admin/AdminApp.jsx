@@ -19,6 +19,7 @@ const AdminTeamPhotos = lazy(() => import("./AdminTeamPhotos.jsx"));
 const AdminDigitalPartners = lazy(() => import("./AdminDigitalPartners.jsx"));
 const AdminBackup = lazy(() => import("./AdminBackup.jsx"));
 const AdminThemes = lazy(() => import("./AdminThemes.jsx"));
+const AdminPublicFeatures = lazy(() => import("./AdminPublicFeatures.jsx"));
 
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
@@ -104,6 +105,7 @@ export default function AdminApp() {
       <Route path="resources" element={<Page module="resources"><LazyPage><AdminResources /></LazyPage></Page>} />
       <Route path="enquiries" element={<Page module="enquiries"><LazyPage><AdminEnquiries /></LazyPage></Page>} />
       <Route path="subscribers" element={<Page module="subscribers"><LazyPage><AdminSubscribers /></LazyPage></Page>} />
+      <Route path="public-features" element={<Page module="engagement"><LazyPage><AdminPublicFeatures /></LazyPage></Page>} />
       <Route path="settings" element={<Page module="settings"><LazyPage><AdminSettings /></LazyPage></Page>} />
       <Route path="users" element={<Page module="users"><LazyPage><AdminUsers /></LazyPage></Page>} />
       <Route path="activity" element={<Page module="activity"><LazyPage><AdminActivity /></LazyPage></Page>} />

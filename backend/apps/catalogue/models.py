@@ -30,6 +30,13 @@ class Book(models.Model):
         help_text="Optional upload. Takes precedence over the cover path.",
     )
     description = models.TextField(blank=True)
+    # A short, editor-approved excerpt for the public sample reader.
+    preview_excerpt = models.TextField(blank=True)
+    availability_status = models.CharField(
+        max_length=16,
+        choices=[("unknown", "Not confirmed"), ("available", "Available"), ("unavailable", "Unavailable")],
+        default="unknown",
+    )
     search_vector = SearchVectorField(null=True, blank=True)
     store_url = models.URLField(max_length=500, blank=True)
     source_url = models.URLField(max_length=500, blank=True)

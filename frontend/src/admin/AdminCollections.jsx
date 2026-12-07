@@ -39,6 +39,8 @@ const bookFields = [
   { name: "sort_order", label: "Sort order", type: "number", min: "0", defaultValue: 0 },
   { name: "cover", label: "Cover image", type: "file", accept: "image/*", full: true, hint: "Paste a path such as /assets/covers/title.webp or upload a new image." },
   { name: "description", label: "Description", type: "textarea", rows: 5, full: true },
+  { name: "preview_excerpt", label: "Approved book excerpt", type: "textarea", rows: 6, full: true, hint: "Only include text approved for public preview." },
+  { name: "availability_status", label: "Availability", type: "select", options: [{ value: "unknown", label: "Not confirmed" }, { value: "available", label: "Available" }, { value: "unavailable", label: "Unavailable" }] },
   { name: "store_url", label: "Ebookstore URL", full: true },
   { name: "source_url", label: "Source URL", full: true },
   { name: "categories", label: "Extra categories", type: "tags", full: true, hint: "Comma-separated; used for extra catalogue filters." },
@@ -286,6 +288,9 @@ const resourceFields = [
   },
   { name: "file_url", label: "File or link", type: "file", accept: "application/pdf", full: true, required: true },
   { name: "description", label: "Description", type: "textarea", rows: 3, full: true },
+  { name: "book_slug", label: "Linked catalogue book", hint: "Enter the exact book URL slug, or leave blank." },
+  { name: "is_teaching_material", label: "Teaching material for linked book", type: "checkbox" },
+  { name: "is_published", label: "Published on website", type: "checkbox", defaultValue: true },
   { name: "external", label: "Links to an external website", type: "checkbox" },
   { name: "sort_order", label: "Sort order", type: "number", min: "0", defaultValue: 0 },
 ];

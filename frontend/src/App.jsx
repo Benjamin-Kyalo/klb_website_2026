@@ -6,6 +6,7 @@ import BookDetailPage from "./pages/BookDetailPage.jsx";
 import NewsDetailPage from "./pages/NewsDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import AdminApp from "./admin/AdminApp.jsx";
+import { DigitalLibraryPage, EventsPage, PublishingRequestPage, QuoteRequestPage, ReadingListPage, RequestStatusPage } from "./pages/PublicFeatures.jsx";
 
 function PageRoute() {
   const { slug } = useParams();
@@ -43,6 +44,13 @@ export default function App() {
           </Layout>
         }
       />
+      <Route path="/reading-list" element={<Layout><ReadingListPage /></Layout>} />
+      <Route path="/request-quote" element={<Layout><QuoteRequestPage /></Layout>} />
+      <Route path="/digital-library" element={<Layout><DigitalLibraryPage /></Layout>} />
+      <Route path="/events" element={<Layout><EventsPage /></Layout>} />
+      <Route path="/publishing-requests" element={<Layout><PublishingRequestPage /></Layout>} />
+      <Route path="/enquiry-status/:token" element={<Layout><RequestStatusPage enquiry /></Layout>} />
+      <Route path="/request-status/:token" element={<Layout><RequestStatusPage /></Layout>} />
       <Route
         path="/news/:slug"
         element={

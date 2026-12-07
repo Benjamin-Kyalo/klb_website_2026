@@ -115,10 +115,15 @@ class TendersView(APIView):
 
 class ResourcesView(APIView):
     def get(self, request):
-        qs = Resource.objects.all()
+        qs = Resource.objects.filter(is_published=True).select_related("book")
         category = request.query_params.get("category")
         if category:
             qs = qs.filter(category=category)
+        book = request.query_params.get("book")
+        if book:
+            qs = qs.filter(book__slug=book)
+        if request.query_params.get("teaching_materials") in {"1", "true"}:
+            qs = qs.filter(is_teaching_material=True, book__is_published=True)
         return Response(ResourceSerializer(qs, many=True).data)
 
 
@@ -385,6 +390,14 @@ class AdminBookViewSet(AdminActivityMixin, viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title", "isbn", "category", "subject", "collection"]
     ordering_fields = ["title", "price", "created_at", "sort_order"]
+
+    def perform_update(self, serializer):
+        was_available = serializer.instance.availability_status == "available"
+        super().perform_update(serializer)
+        book = serializer.instance
+        if not was_available and book.availability_status == "available":
+            from apps.engagement.services import notify_availability_alerts
+            notify_availability_alerts(book)
 
 
 class AdminNewsViewSet(AdminActivityMixin, viewsets.ModelViewSet):

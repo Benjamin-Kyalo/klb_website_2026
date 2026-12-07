@@ -863,3 +863,18 @@ html.a11y-reduced-motion .back-to-top {
   --btn-fg: #fff;
   color: #fff;
 }
+/* Public feature pages: compact, readable layouts that follow the catalogue palette. */
+.reading-list { list-style: none; padding: 0; margin: 1.5rem 0; border-top: 1px solid var(--line, #bfd5e3); }
+.reading-list li { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line, #bfd5e3); }
+.reading-list img { width: 3.5rem; height: auto; }
+.reading-list li > a { flex: 1; font-weight: 650; }
+.book-preview, .availability-alert, .book-materials, .book-reviews { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line, #bfd5e3); }
+.book-preview summary { cursor: pointer; color: var(--brand, #126da3); font-weight: 650; }
+.book-preview > div { max-width: 68ch; padding-top: .75rem; line-height: 1.7; }
+.availability-alert { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.availability-alert label { display: grid; gap: .4rem; flex: 1 1 15rem; }
+.book-reviews article { padding: .75rem 0; border-bottom: 1px solid var(--line, #bfd5e3); }
+.admin-feature-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.admin-feature-tabs button { border: 1px solid var(--admin-border, #bfd5e3); background: var(--admin-surface, white); color: inherit; border-radius: .35rem; padding: .55rem .8rem; cursor: pointer; }
+.admin-feature-tabs button.is-active { background: var(--admin-primary, #0b78b9); color: white; }
+@media (max-width: 600px) { .reading-list li { flex-wrap: wrap; } .reading-list li > a { flex-basis: calc(100% - 5rem); } }

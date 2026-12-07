@@ -51,7 +51,15 @@ INSTALLED_APPS = [
     "apps.catalogue",
     "apps.content",
     "apps.enquiries",
+    "apps.engagement",
 ]
+
+AVAILABILITY_ALERTS_ENABLED = os.getenv("AVAILABILITY_ALERTS_ENABLED", "false").lower() in {"1", "true", "yes"}
+PUBLIC_EVENTS_ENABLED = os.getenv("PUBLIC_EVENTS_ENABLED", "false").lower() in {"1", "true", "yes"}
+EVENT_REGISTRATION_ENABLED = os.getenv("EVENT_REGISTRATION_ENABLED", "false").lower() in {"1", "true", "yes"}
+PUBLIC_REVIEWS_ENABLED = os.getenv("PUBLIC_REVIEWS_ENABLED", "false").lower() in {"1", "true", "yes"}
+MANUSCRIPT_REQUESTS_ENABLED = os.getenv("MANUSCRIPT_REQUESTS_ENABLED", "false").lower() in {"1", "true", "yes"}
+PERMISSIONS_REQUESTS_ENABLED = os.getenv("PERMISSIONS_REQUESTS_ENABLED", "false").lower() in {"1", "true", "yes"}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -175,6 +183,10 @@ REST_FRAMEWORK = {
         "login": "5/min",
         "enquiry": "10/min",
         "newsletter": "5/min",
+        "book_alert": "5/hour",
+        "book_review": "5/hour",
+        "event_signup": "10/hour",
+        "public_request": "5/hour",
     },
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
 }

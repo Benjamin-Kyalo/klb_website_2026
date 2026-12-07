@@ -115,13 +115,14 @@ production; use Gunicorn behind nginx as described in
   HTTPS. Confirm the exact plan features with HostAfrica before ordering.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - how the pieces fit together.
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) - common errors and fixes.
+- [docs/PUBLIC-FEATURES.md](docs/PUBLIC-FEATURES.md) - public workflows, feature switches and database rollout notes.
 
 ## Project layout
 
 ```text
 klb-platform/
   backend/            Django project and REST API
-    apps/             accounts, catalogue, content, enquiries
+    apps/             accounts, catalogue, content, enquiries, engagement
     config/           settings, URLs, sitemap and SPA serving
     seed/             verified page content (cms-seed.json, books.json)
     templates/        SPA shell served by Django

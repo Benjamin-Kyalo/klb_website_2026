@@ -18,6 +18,7 @@ MODULES = {
     "careers": {"label": "Careers", "group": "Content", "actions": ACTIONS},
     "tenders": {"label": "Tenders", "group": "Content", "actions": ACTIONS},
     "resources": {"label": "Resources", "group": "Content", "actions": ACTIONS},
+    "engagement": {"label": "Public features", "group": "Audience", "actions": ACTIONS},
     "enquiries": {"label": "Enquiries", "group": "Audience", "actions": ("view", "edit", "delete")},
     "subscribers": {"label": "Newsletter", "group": "Audience", "actions": ("view", "delete")},
     "settings": {"label": "Site settings", "group": "System", "actions": ("view", "edit")},
@@ -51,6 +52,7 @@ _ADMIN_DEFAULTS = {
     "careers": list(ACTIONS),
     "tenders": list(ACTIONS),
     "resources": list(ACTIONS),
+    "engagement": list(ACTIONS),
     "enquiries": ["view", "edit", "delete"],
     "subscribers": ["view", "delete"],
     "settings": ["view", "edit"],
@@ -110,7 +112,11 @@ def effective_permissions(user):
 
     result = {}
     for module in MODULES:
-        result[module] = _clamp(module, base.get(module, []), role)
+        # Newly introduced modules inherit the role's current defaults when an
+        # older saved permission matrix has no key for them. An explicit empty
+        # entry remains a deliberate denial.
+        grants = base.get(module, ROLE_DEFAULTS.get(role, {}).get(module, []))
+        result[module] = _clamp(module, grants, role)
     return result
 
 

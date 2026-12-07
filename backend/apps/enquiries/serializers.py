@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.catalogue.models import Book
 
 from .models import Enquiry, Subscriber
 
@@ -9,8 +10,9 @@ class EnquirySerializer(serializers.ModelSerializer):
         fields = [
             "id", "name", "email", "phone", "organisation", "enquiry_type",
             "subject", "message", "status", "internal_note", "created_at", "updated_at",
+            "book_requests", "tracking_token",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at", "tracking_token"]
 
     def validate_name(self, value):
         value = value.strip()
@@ -40,8 +42,36 @@ class PublicEnquirySerializer(EnquirySerializer):
         fields = [
             "id", "name", "email", "phone", "organisation", "enquiry_type",
             "subject", "message", "created_at",
+            "book_requests", "tracking_token",
         ]
-        read_only_fields = ["id", "created_at"]
+        read_only_fields = ["id", "created_at", "tracking_token"]
+
+    def validate_book_requests(self, value):
+        if value in (None, ""):
+            return []
+        if not isinstance(value, list) or len(value) > 30:
+            raise serializers.ValidationError("Include no more than 30 catalogue titles.")
+        cleaned = []
+        seen = set()
+        for row in value:
+            if not isinstance(row, dict):
+                raise serializers.ValidationError("Each requested title must be a valid catalogue item.")
+            slug = str(row.get("slug", "")).strip()
+            try:
+                quantity = int(row.get("quantity", 1))
+            except (TypeError, ValueError):
+                quantity = 0
+            if not slug or quantity < 1 or quantity > 10000:
+                raise serializers.ValidationError("Each title needs a valid catalogue entry and quantity.")
+            if slug in seen:
+                raise serializers.ValidationError("A title can only appear once in the request.")
+            seen.add(slug)
+            try:
+                book = Book.objects.get(slug=slug, is_published=True)
+            except Book.DoesNotExist:
+                raise serializers.ValidationError("One of the selected titles is no longer in the catalogue.")
+            cleaned.append({"slug": book.slug, "title": book.title, "isbn": book.isbn, "quantity": quantity})
+        return cleaned
 
 
 class SubscriberSerializer(serializers.ModelSerializer):

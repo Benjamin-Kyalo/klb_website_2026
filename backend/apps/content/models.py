@@ -1,4 +1,5 @@
 from django.db import models
+from apps.catalogue.models import Book
 
 from .sanitize import clean_html
 
@@ -171,6 +172,9 @@ class Resource(models.Model):
     description = models.TextField(blank=True)
     file_url = models.CharField(max_length=500)
     external = models.BooleanField(default=False)
+    book = models.ForeignKey(Book, null=True, blank=True, on_delete=models.SET_NULL, related_name="resources")
+    is_teaching_material = models.BooleanField(default=False)
+    is_published = models.BooleanField(default=True)
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:

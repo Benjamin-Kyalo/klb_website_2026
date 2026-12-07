@@ -9,6 +9,12 @@ const OTHER = "__other__";
 function toFormValue(field, value) {
   if (field.type === "tags") return Array.isArray(value) ? value.join(", ") : value || "";
   if (field.type === "json") return value ? JSON.stringify(value, null, 2) : "";
+  if (field.type === "datetime-local" && value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+    return date.toISOString().slice(0, 16);
+  }
   if (value === null || value === undefined) return field.type === "checkbox" ? false : "";
   return value;
 }
@@ -16,6 +22,7 @@ function toFormValue(field, value) {
 function fromFormValue(field, value) {
   if (field.type === "checkbox") return Boolean(value);
   if (field.type === "number") return value === "" ? null : Number(value);
+  if (field.type === "datetime-local") return value === "" ? null : value;
   // An empty date input means "no date", not an invalid date string.
   if (field.type === "date") return value === "" ? null : value;
   if (field.type === "tags")
@@ -420,6 +427,8 @@ export default function RecordForm({
                         ? "number"
                         : field.type === "date"
                           ? "date"
+                          : field.type === "datetime-local"
+                            ? "datetime-local"
                           : field.type === "email"
                             ? "email"
                             : field.type === "url"

@@ -4,7 +4,7 @@ import NewsletterForm from "./NewsletterForm.jsx";
 import { BookIcon, FacebookIcon, XIcon } from "./Icons.jsx";
 
 export default function Footer() {
-  const { settings, footerColumns } = useSite();
+  const { settings, footerColumns, features } = useSite();
   const year = new Date().getFullYear();
 
   return (
@@ -69,6 +69,10 @@ export default function Footer() {
           <li>
             <Link to="/resources/">Resources</Link>
           </li>
+          <li><Link to="/reading-list/">Reading list</Link></li>
+          {features.digitalArchive ? <li><Link to="/digital-library/">Digital library</Link></li> : null}
+          {features.events ? <li><Link to="/events/">Events</Link></li> : null}
+          {features.manuscriptRequests || features.permissionsRequests ? <li><Link to="/publishing-requests/">Publishing requests</Link></li> : null}
           <li>
             <button
               type="button"

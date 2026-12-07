@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getActiveTheme, getSite } from "../lib/api.js";
+import { getActiveTheme, getFeatureFlags, getSite } from "../lib/api.js";
 
 const SiteContext = createContext(null);
 
@@ -31,19 +31,22 @@ const SITE_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 export function SiteProvider({ children }) {
   const [site, setSite] = useState(siteCache);
   const [activeTheme, setActiveTheme] = useState(null);
+  const [features, setFeatures] = useState({ readingLists: true, bookPreviews: true, bulkQuoteRequests: true, teachingMaterials: true, digitalArchive: true });
   const [loading, setLoading] = useState(!siteCache);
   const [error, setError] = useState(null);
 
   const reload = useCallback(async () => {
     try {
-      const [data, theme] = await Promise.all([
+      const [data, theme, publicFeatures] = await Promise.all([
         getSite(),
         getActiveTheme().catch(() => null),
+        getFeatureFlags().catch(() => null),
       ]);
       siteCache = data;
       siteCacheTime = Date.now();
       setSite(data);
       setActiveTheme(theme && theme.css_class ? theme : null);
+      if (publicFeatures) setFeatures(publicFeatures);
       setError(null);
       return data;
     } catch (err) {
@@ -74,7 +77,7 @@ export function SiteProvider({ children }) {
 
   return (
     <SiteContext.Provider
-      value={{ site, settings, navigation, footerColumns, pages, loading, error, reload }}
+      value={{ site, settings, navigation, footerColumns, pages, features, loading, error, reload }}
     >
       {children}
     </SiteContext.Provider>
