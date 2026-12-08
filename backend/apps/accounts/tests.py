@@ -72,6 +72,15 @@ class PermissionRegistryTests(TestCase):
         self.editor.save()
         self.assertEqual(effective_permissions(self.editor)["news"], ["view", "create", "edit"])
 
+    def test_partial_matrix_denies_unlisted_modules(self):
+        self.editor.permissions = {"pages": ["view"]}
+        self.editor.save()
+        perms = effective_permissions(self.editor)
+        self.assertEqual(perms["pages"], ["view"])
+        for module in ("books", "news", "enquiries", "subscribers", "media"):
+            self.assertEqual(perms[module], [])
+        self.assertFalse(has_permission(self.editor, "books", "view"))
+
     def test_suspended_user_has_no_permissions(self):
         self.editor.is_suspended = True
         self.editor.save()

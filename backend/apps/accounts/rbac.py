@@ -108,14 +108,17 @@ def effective_permissions(user):
         return all_permissions()
 
     stored = getattr(user, "permissions", None)
-    base = stored if isinstance(stored, dict) and stored else ROLE_DEFAULTS.get(role, _EDITOR_DEFAULTS)
+    if isinstance(stored, dict) and stored:
+        # A non-empty saved matrix is authoritative: modules it does not list
+        # are denied. This keeps partial/hand-edited matrices least-privilege.
+        # Empty matrices ({}) still fall back to role defaults.
+        base = stored
+    else:
+        base = ROLE_DEFAULTS.get(role, _EDITOR_DEFAULTS)
 
     result = {}
     for module in MODULES:
-        # Newly introduced modules inherit the role's current defaults when an
-        # older saved permission matrix has no key for them. An explicit empty
-        # entry remains a deliberate denial.
-        grants = base.get(module, ROLE_DEFAULTS.get(role, {}).get(module, []))
+        grants = base.get(module, [])
         result[module] = _clamp(module, grants, role)
     return result
 
